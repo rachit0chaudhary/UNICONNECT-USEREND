@@ -53,6 +53,7 @@ const styles = StyleSheet.create({
       top: -hp('1.5%'),
       left: wp('5%'),
       backgroundColor: '#fff',
+      borderRadius: wp('1%'),
       paddingHorizontal: wp('2%'),
       zIndex: 1,
     },
@@ -63,6 +64,7 @@ const styles = StyleSheet.create({
     },
     input: {
       borderWidth: 1.5,
+      
       borderColor: '#004A79',
       borderRadius: wp('5%'),
       paddingVertical: hp('1.5%'),
