@@ -19,6 +19,7 @@ type RootStackParamList = {
   Login: undefined;
   OTPVerification: { phone: string };
   HomeScreen: undefined;
+  BottomTab: undefined;
 };
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OTPVerification'>;
@@ -56,7 +57,7 @@ const OTPVerification = ({ route, navigation }: Props) => {
   const validateOtp = (enteredOtp: string) => {
     if (enteredOtp === '2222') {
       setOtpStatus('success');
-      setTimeout(() => navigation.replace('HomeScreen'), 1000);
+      setTimeout(() => navigation.replace('BottomTab'), 1000);
     } else {
       setOtpStatus('error');
     }
