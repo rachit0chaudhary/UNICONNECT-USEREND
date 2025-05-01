@@ -38,7 +38,7 @@ const ComplaintsScreen: React.FC = () => {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complaints</Text>
         <TouchableOpacity>
-          <Icon name="bell" size={22} color="#004A79" />
+        <Icon name="notifications-outline" size={22} color="#000" />
         </TouchableOpacity>
       </View>
 
@@ -53,6 +53,7 @@ const ComplaintsScreen: React.FC = () => {
         <TextInput
           style={styles.input}
           placeholder="Complaint Title"
+           placeholderTextColor="#074872"
           value={title}
           onChangeText={setTitle}
         />
@@ -61,12 +62,13 @@ const ComplaintsScreen: React.FC = () => {
           <TextInput
             style={styles.textArea}
             placeholder="Describe your issue"
+            placeholderTextColor="#074872"
             value={description}
             onChangeText={setDescription}
             multiline
             maxLength={maxChars}
           />
-          <Text style={styles.charCount}>{description.length}/{maxChars}</Text>
+          {/* <Text style={styles.charCount}>{description.length}/{maxChars}</Text> */}
         </View>
 
         <Text style={styles.submittingAs}>Submitting as Harsh Panchal</Text>
@@ -82,7 +84,7 @@ const ComplaintsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+   
   },
   header: {
     paddingVertical: height * 0.025,
@@ -92,9 +94,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: width * 0.05,
+    fontSize: width * 0.06,
     fontWeight: '700',
-    color: '#004A79',
+    color: '#074972',
   },
   content: {
     paddingHorizontal: width * 0.05,
@@ -107,19 +109,19 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: width * 0.035,
-    color: '#666',
+    color: '#000',
     marginBottom: height * 0.025,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#aaa',
+    borderColor: '#074972',
     borderRadius: 10,
     padding: 12,
     marginBottom: height * 0.02,
   },
   textAreaContainer: {
     borderWidth: 1,
-    borderColor: '#aaa',
+    borderColor: '#074972',
     borderRadius: 10,
     padding: 10,
     minHeight: height * 0.18,
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
   textArea: {
     fontSize: width * 0.035,
     textAlignVertical: 'top',
-    height: '85%',
+    height: '65%',
   },
   charCount: {
     alignSelf: 'flex-end',

@@ -12,6 +12,11 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/Ionicons';
+import GradientHeader from '../../../components/LinearGradient';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const { width, height } = Dimensions.get('window');
 
@@ -68,6 +73,45 @@ const mentorsData: Mentor[] = [
     course: 'BFA, GD',
     year: '2020-26',
     designation: 'Art Director, Apple',
+  },{
+    id: '6',
+    name: 'Arun Kumar',
+    profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
+    course: 'B. Tech, CSE',
+    year: '2020-26',
+    designation: 'Customer Care Executive, Airtel',
+  },
+  {
+    id: '7',
+    name: 'Sara Thompson',
+    profilePic: 'https://randomuser.me/api/portraits/women/55.jpg',
+    course: 'MBA',
+    year: '2018-22',
+    designation: 'Marketing Manager, Google',
+  },
+  {
+    id: '8',
+    name: 'Michael Nguyen',
+    profilePic: 'https://randomuser.me/api/portraits/men/72.jpg',
+    course: 'BSc, Eco',
+    year: '2019-25',
+    designation: 'Financial Analyst, JP Morgan',
+  },
+  {
+    id: '9',
+    name: 'Emily Rodriguez',
+    profilePic: 'https://randomuser.me/api/portraits/women/65.jpg',
+    course: 'Psychology',
+    year: '2017-23',
+    designation: 'Clinical Psychologist, Private Practice',
+  },
+  {
+    id: '10',
+    name: 'Daniel Lee',
+    profilePic: 'https://randomuser.me/api/portraits/men/45.jpg',
+    course: 'BFA, GD',
+    year: '2020-26',
+    designation: 'Art Director, Apple',
   },
 ];
 
@@ -85,8 +129,15 @@ const MentorsScreen: React.FC = () => {
     </View>
   );
 
+  const handleNavigate = (screen: string) => {
+
+      navigation.navigate(screen as never);
+    
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
+      <GradientHeader/>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -101,7 +152,7 @@ const MentorsScreen: React.FC = () => {
         data={mentorsData}
         keyExtractor={(item) => item.id}
         renderItem={renderMentor}
-        contentContainerStyle={{ paddingBottom: height * 0.1 }}
+        contentContainerStyle={{ paddingBottom: height * 0.1,marginTop: height * 0.05 }}
         showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
@@ -111,7 +162,6 @@ const MentorsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FBFF',
   },
   header: {
     flexDirection: 'row',
@@ -120,7 +170,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: width * 0.05,
     paddingTop: height * 0.02,
     paddingBottom: height * 0.015,
-    backgroundColor: '#F0F6FF',
   },
   title: {
     fontSize: width * 0.05,
@@ -128,19 +177,18 @@ const styles = StyleSheet.create({
     color: '#002B5B',
   },
   card: {
-    flexDirection: 'row',
     backgroundColor: '#fff',
-    marginHorizontal: width * 0.05,
-    marginVertical: 8,
-    borderRadius: 12,
-    padding: 12,
-    elevation: 2,
+    borderRadius: wp('5%'),
+    marginHorizontal: wp('4%'),
+    marginBottom: hp('2%'),
+    padding: wp('4%'),
+    flexDirection: 'row',
   },
   avatar: {
-    width: width * 0.18,
-    height: width * 0.18,
-    borderRadius: width * 0.09,
-    marginRight: 12,
+    width: wp('24%'),
+    height: wp('24%'),
+    borderRadius: wp('2%'),
+    marginRight: wp('4%'),
   },
   details: {
     flex: 1,
@@ -149,7 +197,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: width * 0.045,
     fontWeight: '700',
-    color: '#002B5B',
+    color: '#000',
   },
   course: {
     fontSize: width * 0.035,

@@ -11,6 +11,7 @@ import {
   SafeAreaView,
   Animated,
 } from 'react-native';
+import GradientHeader from '../../components/LinearGradient';
 
 const { width, height } = Dimensions.get('window');
 
@@ -54,6 +55,21 @@ const placements = [
     location: 'Remote',
     salary: 'INR 85,000 per month',
     logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTPAWYqoR1E-YMPwd869I0X2WuToOjTrPXgQ&s',
+  },  {
+    id: '3',
+    title: 'Customer Success Manager',
+    company: 'ExinCare',
+    location: 'All India',
+    salary: 'INR 66,000 per month',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCJAU2kKzC06HGiJK_evOgtIO6V7gzWzCuww&s',
+  },
+  {
+    id: '4',
+    title: 'Data Analyst',
+    company: 'DataMart',
+    location: 'Remote',
+    salary: 'INR 85,000 per month',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTPAWYqoR1E-YMPwd869I0X2WuToOjTrPXgQ&s',
   },
 ];
 
@@ -75,6 +91,7 @@ const PlacementScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+    <GradientHeader />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
@@ -189,10 +206,10 @@ const PlacementScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1 },
   header: {
     padding: width * 0.05,
-    backgroundColor: '#f0f6ff',
+    paddingHorizontal: width * 0.34,
   },
   headerText: {
     fontSize: width * 0.06,
@@ -200,8 +217,8 @@ const styles = StyleSheet.create({
     color: '#002B5B',
   },
   successBanner: {
-    paddingHorizontal: width * 0.05,
-    paddingTop: height * 0.02,
+    // paddingHorizontal: width * 0.05,
+    // paddingTop: height * 0.02,
   },
   successTitle: {
     fontSize: width * 0.05,
@@ -231,11 +248,13 @@ const styles = StyleSheet.create({
     color: '#888',
   },
   reportButton: {
-    marginHorizontal: width * 0.2,
+    marginHorizontal: width * 0.1,
     marginVertical: height * 0.015,
-    backgroundColor: '#002B5B',
-    paddingVertical: height * 0.015,
-    borderRadius: 8,
+    backgroundColor: '#074872',
+    paddingVertical: height * 0.02,
+    paddingHorizontal: width * 0.05,
+    width: width * 0.8,
+    borderRadius: 40,
     alignItems: 'center',
   },
   reportText: {
@@ -258,14 +277,16 @@ const styles = StyleSheet.create({
   recruiterBox: {
     width: width / 3,
     height: height * 0.08,
-    padding: 8,
+    padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
+   
   },
   recruiterLogo: {
-    width: width * 0.18,
+    width: width * 0.2,
     height: height * 0.05,
     resizeMode: 'contain',
+   borderRadius: 8
   },
   placementCard: {
     flexDirection: 'row',
@@ -276,7 +297,6 @@ const styles = StyleSheet.create({
     marginHorizontal: width * 0.05,
     marginTop: height * 0.02,
     alignItems: 'center',
-    elevation: 1,
   },
   placementInfo: {
     width: '75%',
@@ -297,7 +317,7 @@ const styles = StyleSheet.create({
   },
   placementSalary: {
     fontSize: width * 0.038,
-    color: '#007B5E',
+    color: '#074872',
     fontWeight: '600',
     marginTop: 4,
   },
@@ -306,8 +326,8 @@ const styles = StyleSheet.create({
     height: 50,
     resizeMode: 'contain',
   },successImage: {
-    width: width - 40,
-    height: height * 0.2,
+    width: width * 1,
+    height: height * 0.22,
     alignSelf: 'center',
   }
   

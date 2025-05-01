@@ -1,7 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons';
-import TravelFeedScreen from "./TravelFeedScreen"
+import TravelFeedScreen from "./TravelFeedScreen";
 import ComingSoonScreen from './ComingSoonScreen';
 import HomeScreen from './home/screens/HomeScreen';
 import ApplicationTrackerScreen from './application/ApplicationTrackerScreen';
@@ -16,23 +16,40 @@ const BottomTab = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: { backgroundColor: '#fff', borderTopColor: '#333' },
+        tabBarStyle: { backgroundColor: '#fff' },
         tabBarActiveTintColor: '#004A79',
         tabBarInactiveTintColor: '#666',
         tabBarIcon: ({ focused, color, size }) => {
-          let iconName = 'home';
-          if (route.name === 'Explore') iconName = 'search';
-          else if (route.name === 'Add') iconName = 'add-circle';
-          else if (route.name === 'Notifications') iconName = 'notifications';
-          else if (route.name === 'Profile') iconName = 'person';
-          return <Icon name={focused ? iconName : `${iconName}-outline`} size={size} color={color} />;
+          let iconName = 'home-outline';
+
+          switch (route.name) {
+            case 'Home':
+              iconName = focused ? 'home' : 'home-outline';
+              break;
+            case 'Comunity':
+              iconName = focused ? 'people' : 'people-outline';
+              break;
+            case 'Application':
+              iconName = focused ? 'document-text' : 'document-text-outline';
+              break;
+            case 'Placement':
+              iconName = focused ? 'briefcase' : 'briefcase-outline';
+              break;
+            case 'Profile':
+              iconName = focused ? 'person' : 'person-outline';
+              break;
+            default:
+              iconName = 'ellipse';
+          }
+
+          return <Icon name={iconName} size={size} color={color} />;
         },
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Explore" component={ApplicationTrackerScreen} />
-      <Tab.Screen name="Add" component={CommunityFeedScreen} />
-      <Tab.Screen name="Notifications" component={PlacementScreen} />
+      <Tab.Screen name="Comunity" component={ApplicationTrackerScreen} />
+      <Tab.Screen name="Application" component={CommunityFeedScreen} />
+      <Tab.Screen name="Placement" component={PlacementScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

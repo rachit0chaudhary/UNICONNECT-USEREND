@@ -3,118 +3,125 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
-  Image,
   TextInput,
-  Dimensions,
   TouchableOpacity,
+  Image,
+  Dimensions,
+  SafeAreaView,
   ScrollView,
-  Alert,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { launchImageLibrary } from 'react-native-image-picker';
-import { useNavigation } from '@react-navigation/native';
-
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import GradientHeader from '../../../components/LinearGradient';
+import EDInputBox from '../../../components/EDInputBox';
 const { width, height } = Dimensions.get('window');
 
-const EditProfileScreen: React.FC = () => {
-  const navigation = useNavigation();
 
-  const [profileImage, setProfileImage] = useState<string>('https://randomuser.me/api/portraits/men/65.jpg');
-  const [name, setName] = useState<string>('Harsh Panchal');
-  const [course, setCourse] = useState<string>('Btech');
-  const [socialLinks, setSocialLinks] = useState<string[]>(['link 1']);
+const EditProfileScreen = () => {
+  const [name, setName] = useState('Harsh Panchal');
+  const [selectedCourse, setSelectedCourse] = useState('Btech');
+  const [socialLinks, setSocialLinks] = useState(['link 1']);
 
-  const handlePickImage = () => {
-    launchImageLibrary(
-      { mediaType: 'photo', selectionLimit: 1 },
-      (response) => {
-        if (response.assets && response.assets.length > 0) {
-          setProfileImage(response.assets[0].uri || profileImage);
-        }
-      }
-    );
+  const handleImagePick = () => {
+    // Logic for picking image
+    console.log('Pick image');
   };
 
-  const handleAddLink = () => {
-    setSocialLinks([...socialLinks, '']);
-  };
-
-  const handleChangeLink = (index: number, value: string) => {
+  const updateLink = (index: number, text: string) => {
     const updatedLinks = [...socialLinks];
-    updatedLinks[index] = value;
+    updatedLinks[index] = text;
     setSocialLinks(updatedLinks);
   };
 
-  const handleSaveChanges = () => {
-    Alert.alert('Profile Updated', 'Your profile has been updated successfully.');
-    console.log({ name, course, socialLinks, profileImage });
+  const handleAddMoreLinks = () => {
+    setSocialLinks([...socialLinks, '']);
+  };
+
+  const handleCancel = () => {
+    console.log('Cancel Pressed');
+  };
+
+  const handleSave = () => {
+    console.log('Saved profile with:', { name, selectedCourse, socialLinks });
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 80 }}
-        showsVerticalScrollIndicator={false}
-      >
+    <SafeAreaView style={styles.container}>
+      <GradientHeader />
+      <ScrollView contentContainerStyle={styles.content}>
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Icon name="arrow-back" size={24} color="#000" />
-          </TouchableOpacity>
-          <Text style={styles.title}>Edit Profile</Text>
-          <Icon name="notifications-outline" size={22} color="#000" />
-        </View>
+        <Text style={styles.header}>Edit Profile</Text>
 
-        {/* Profile Image */}
-        <View style={styles.imageSection}>
-          <Image source={{ uri: profileImage }} style={styles.avatar} />
-          <TouchableOpacity style={styles.editIcon} onPress={handlePickImage}>
-            <Icon name="create-outline" size={18} color="#000" />
+        {/* Profile Image + Change Picture */}
+        <View style={styles.profileRow}>
+          <Image
+            source={{
+              uri: 'https://i.pravatar.cc/150?img=12',
+            }}
+            style={styles.profileImage}
+          />
+          <TouchableOpacity style={styles.changePictureBtn} onPress={handleImagePick}>
+            <Ionicons name="pencil" size={18} color="#000" />
+            <Text style={styles.changePictureText}>Change Picture</Text>
           </TouchableOpacity>
-          <Text style={styles.imageText}>Change Picture</Text>
         </View>
 
         {/* Name */}
-        <Text style={styles.inputLabel}>Name</Text>
-        <TextInput
-          style={styles.inputBox}
-          value={name}
-          onChangeText={setName}
-        />
+       
+       <View style={styles.inputContainer}>
+        <EDInputBox
+       label="Enter Name"
+       type="numeric"
+       value={name}
+       onChangeText={setName}
+       placeholder="9876543210"
+       maxLength={10}
+       />
 
         {/* Course */}
-        <Text style={styles.inputLabel}>Course</Text>
-        <TextInput
-          style={styles.inputBox}
-          value={course}
-          onChangeText={setCourse}
-        />
+       
+        <EDInputBox
+
+       label="Your Course"
+       type="numeric"
+       value={selectedCourse}
+       onChangeText={setName}
+       placeholder="9876543210"
+       maxLength={10}
+       />
 
         {/* Social Links */}
-        <Text style={styles.inputLabel}>Social links</Text>
+
         {socialLinks.map((link, index) => (
-          <TextInput
-            key={index}
-            style={styles.inputBox}
-            value={link}
-            onChangeText={(value) => handleChangeLink(index, value)}
-            placeholder={`Link ${index + 1}`}
+          // <TextInput
+          //   key={index}
+          //   value={link}
+          //   onChangeText={(text) => updateLink(index, text)}
+          //   style={styles.input}
+          //   placeholder={`Link ${index + 1}`}
+          // />
+          <EDInputBox
+          key={index}
+          label="Social Links"
+          type="numeric"
+          value={link}
+          onChangeText={(text) => updateLink(index, text)}
+          placeholder="9876543210"
+          maxLength={10}
           />
         ))}
-
+</View>
         {/* Add More */}
-        <TouchableOpacity style={styles.addMoreBtn} onPress={handleAddLink}>
-          <Icon name="add-circle-outline" size={18} color="#000" />
+        <TouchableOpacity style={styles.addMore} onPress={handleAddMoreLinks}>
+          <Ionicons name="add-circle-outline" size={20} color="#999" />
           <Text style={styles.addMoreText}>Add more</Text>
         </TouchableOpacity>
 
         {/* Buttons */}
-        <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.cancelBtn} onPress={() => navigation.goBack()}>
+        <View style={styles.footerButtons}>
+          <TouchableOpacity style={styles.cancelBtn} onPress={handleCancel}>
             <Text style={styles.cancelText}>Cancel</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.saveBtn} onPress={handleSaveChanges}>
+          <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
             <Text style={styles.saveText}>Save Changes</Text>
           </TouchableOpacity>
         </View>
@@ -124,101 +131,102 @@ const EditProfileScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
-    backgroundColor: '#F8FBFF',
+  },
+  content: {
+    padding: width * 0.05,
+    paddingBottom: height * 0.05,
+  },
+  inputContainer: {
+    marginTop: height * 0.05,
   },
   header: {
+    fontSize: width * 0.06,
+    fontWeight: 'bold',
+    marginBottom: height * 0.02,
+    marginTop: height * 0.015,
+    color: '#074872',
+  },
+  profileRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: width * 0.05,
-    paddingVertical: height * 0.02,
-    backgroundColor: '#E8F0FF',
+    marginBottom: height * 0.025,
   },
-  title: {
-    fontSize: width * 0.05,
-    fontWeight: '700',
-    color: '#002B5B',
+  profileImage: {
+    width: width * 0.22,
+    height: width * 0.22,
+    borderRadius: width * 0.11,
+    marginRight: width * 0.04,
   },
-  imageSection: {
+  changePictureBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: height * 0.03,
+    gap: width * 0.01,
   },
-  avatar: {
-    width: width * 0.25,
-    height: width * 0.25,
-    borderRadius: width * 0.125,
-  },
-  editIcon: {
-    position: 'absolute',
-    right: width * 0.36,
-    bottom: 0,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 4,
-    elevation: 2,
-  },
-  imageText: {
-    marginTop: 10,
+  changePictureText: {
     color: '#000',
-    fontWeight: '500',
-  },
-  inputLabel: {
-    marginLeft: width * 0.06,
-    marginBottom: 4,
-    fontSize: width * 0.04,
-    color: '#333',
+    fontSize: width * 0.045,
     fontWeight: '600',
+    marginLeft: width * 0.015,
   },
-  inputBox: {
-    marginHorizontal: width * 0.05,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    paddingVertical: height * 0.012,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+  label: {
     fontSize: width * 0.038,
-    marginBottom: height * 0.015,
+    color: '#555',
+    marginBottom: height * 0.01,
+    marginTop: height * 0.02,
   },
-  addMoreBtn: {
+  input: {
+    borderWidth: 1,
+    borderColor: '#D3D3D3',
+    borderRadius: width * 0.025,
+    paddingVertical: height * 0.015,
+    paddingHorizontal: width * 0.04,
+    backgroundColor: '#fff',
+    fontSize: width * 0.04,
+  },
+  addMore: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: width * 0.06,
-    marginTop: 6,
+    marginTop: height * 0.015,
+    gap: width * 0.015,
   },
   addMoreText: {
-    marginLeft: 6,
+    color: '#555',
     fontSize: width * 0.038,
-    color: '#333',
   },
-  buttonRow: {
+  footerButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    marginTop: 24,
+    justifyContent: 'space-between',
+    marginTop: height * 0.04,
   },
   cancelBtn: {
-    borderColor: '#002B5B',
+    flex: 1,
     borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.1,
+    borderColor: '#074872',
+    paddingVertical: height * 0.017,
+    borderRadius: width * 0.05,
+    alignItems: 'center',
+    marginRight: width * 0.025,
   },
   cancelText: {
-    color: '#002B5B',
+    color: '#004A79',
     fontWeight: '600',
+    fontSize: width * 0.04,
   },
   saveBtn: {
-    backgroundColor: '#002B5B',
-    borderRadius: 10,
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.1,
+    flex: 1,
+    backgroundColor: '#074872',
+    paddingVertical: height * 0.017,
+    borderRadius: width * 0.05,
+    alignItems: 'center',
   },
   saveText: {
     color: '#fff',
     fontWeight: '600',
+    fontSize: width * 0.04,
   },
 });
+
 
 export default EditProfileScreen;

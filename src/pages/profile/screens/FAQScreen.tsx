@@ -90,15 +90,15 @@ const FAQsContainer = () => {
       <View style={styles.faqItem}>
         <TouchableOpacity style={styles.faqHeader} onPress={() => toggleExpand(item.id)}>
           <Text style={styles.faqQuestion}>{item.question}</Text>
-          <View
-            style={{
-              backgroundColor: isExpanded ? "#000000" : "#48B3F8",
-              borderRadius: 50,
-              padding: width * 0.015,
-            }}
-          >
-            <Ionicons name={isExpanded ? "remove" : "add"} size={width * 0.05} color="#FFF" />
-          </View>
+          {/* <View
+  style={[
+    styles.iconWrapper,
+    { backgroundColor: isExpanded ? "#000000" : "#48B3F8" },
+  ]}
+>
+  <Ionicons name={isExpanded ? "remove" : "add"} size={width * 0.045} color="#FFF" />
+</View> */}
+
         </TouchableOpacity>
 
         {isExpanded && (
@@ -163,7 +163,15 @@ const styles = StyleSheet.create({
   headerContainer: {
     position: "relative",
     height: height * 0.12,
+  },iconWrapper: {
+    width: width * 0.08, // roughly 30–35px for 400–450dp width screens
+    height: width * 0.08,
+    borderRadius: 100,
+    alignItems: "center",
+    justifyContent: "center",
+   right: width * 0.03
   },
+  
   headerContent: {
     position: "absolute",
     top: height * 0.05,
@@ -197,6 +205,7 @@ const styles = StyleSheet.create({
     borderRadius: width * 0.04,
     marginBottom: height * 0.015,
     padding: width * 0.04,
+    paddingHorizontal: width * 0.04,
     borderWidth: 1,
     borderColor: "#E8E8E8",
   },
@@ -204,7 +213,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    paddingRight: 0, // Remove unnecessary padding
+    gap: 10,
   },
+  
   faqQuestion: {
     fontSize: width * 0.045,
     fontWeight: "bold",
@@ -218,7 +230,7 @@ const styles = StyleSheet.create({
     color: "#6B6B6B",
   },
   contactButton: {
-    backgroundColor: "#2C31BF",
+    backgroundColor: "#074872",
     paddingVertical: height * 0.017,
     alignItems: "center",
     marginHorizontal: width * 0.05,

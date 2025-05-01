@@ -10,9 +10,16 @@ import {
   FlatList,
   Alert,
   ScrollView,
+  Linking
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import GradientHeader from '../../../components/LinearGradient';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 const { width, height } = Dimensions.get('window');
 
@@ -103,24 +110,37 @@ const ProfileScreen: React.FC = () => {
       <Text style={styles.optionText}>{item}</Text>
     </TouchableOpacity>
   );
+  const handleNavigate = (screen: string) => {
+    if (screen === 'Admissions') {
+      Linking.openURL('https://aharadaedu.in/');
+    } else {
+      navigation.navigate(screen as never);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <GradientHeader />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ paddingBottom: height * 0.08 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <Text style={styles.title}>Profile</Text>
-
+        <View style={styles.headerWrapper}>
+        <Text style={styles.headerText}>Profile</Text>
+        <TouchableOpacity onPress={() => handleNavigate('NotificationScreen')}>
+           <Icon name="notifications-outline" size={22} color="#000" />
+        </TouchableOpacity>
+      </View>
+        <Text style={styles.name2}>Hello {user.name} 👋</Text>
         {/* User Info */}
         <View style={styles.userInfoRow}>
           <Image source={{ uri: user.image }} style={styles.avatar} />
           <View style={styles.userDetails}>
-            <Text style={styles.name}>Hello {user.name} 👋</Text>
+            <Text style={styles.name}>{user.name}</Text>
             <Text style={styles.meta}>
-              {user.course}  •  {user.year}
+            <Icon name="book" size={14} color="#000" style={styles.icon} />  {user.course}   <Icon name="calendar" size={14} color="#000" style={[styles.icon, { marginLeft: wp('3%') }]} />  {user.year}
             </Text>
             <Text style={styles.email}>{user.email}</Text>
           </View>
@@ -144,42 +164,69 @@ const ProfileScreen: React.FC = () => {
 
         {/* Mentors */}
         <TouchableOpacity style={styles.mentorBtn} onPress={() => navigation.navigate('MentorsScreen')}>
-          <Text style={styles.mentorText}>👨‍🏫 Your mentors</Text>
+        <Image
+        style={styles.mentorImage}
+    source={require('../../../assets/images/mentorBtn.png')} // 👈 adjust the path as needed
+    resizeMode="contain"
+  />
         </TouchableOpacity>
 
         {/* Options List */}
+        <View style={styles.optionsHeader}>
         <FlatList
           data={options}
           keyExtractor={(item, index) => index.toString()}
           renderItem={renderOption}
           scrollEnabled={false}
-          contentContainerStyle={{ marginTop: 20 }}
+          contentContainerStyle={{ marginTop: 4 , }}
         />
-
-        {/* Logout */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
+        </View>
+
+        {/* Logout */}
+     
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#fff' },
+  safeArea: { flex: 1, },
   container: {
     paddingHorizontal: width * 0.05,
     paddingTop: height * 0.02,
+  },  headerWrapper: {
+    paddingHorizontal: wp('5%'),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: hp('2%'),
+  },
+  headerText: {
+    fontSize: wp('6%'),
+    fontWeight: 'bold',
+    color: '#004A79',
+  },  icon: {
+    marginRight: wp('1%'),
+    marginTop: hp('2%'),
+    paddingTop: hp('20%'),
   },
   title: {
     fontSize: width * 0.06,
     fontWeight: '700',
     color: '#002B5B',
     marginBottom: 20,
+    marginHorizontal: width * 0.35,
   },
   userInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },mentorImage:{
+    width: width * 0.92,
+    height: width * 0.16,
+   
   },
   avatar: {
     width: width * 0.2,
@@ -191,9 +238,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
+    fontSize: width * 0.035,
+    fontWeight: '500',
+    color: '#002B5B',
+  }, name2: {
     fontSize: width * 0.045,
     fontWeight: '600',
-    color: '#002B5B',
+    color: '#000',
+    marginBottom: height * 0.01,
+    marginHorizontal: width * 0.03,
   },
   meta: {
     fontSize: width * 0.035,
@@ -214,7 +267,7 @@ const styles = StyleSheet.create({
     borderColor: '#002B5B',
     flex: 0.48,
     paddingVertical: height * 0.015,
-    borderRadius: 10,
+    borderRadius: 20,
     alignItems: 'center',
   },
   outlinedText: {
@@ -222,19 +275,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   filledBtn: {
-    backgroundColor: '#002B5B',
+    borderWidth: 1,
+    borderColor: '#002B5B',
     flex: 0.48,
     paddingVertical: height * 0.015,
-    borderRadius: 10,
+    borderRadius: 20,
     alignItems: 'center',
   },
   filledText: {
-    color: '#fff',
+    color: '#002B5B',
     fontWeight: '600',
   },
   mentorBtn: {
     backgroundColor: '#E8F0FE',
-    paddingVertical: height * 0.015,
+    
     borderRadius: 10,
     alignItems: 'center',
     marginTop: height * 0.02,
@@ -245,7 +299,7 @@ const styles = StyleSheet.create({
     fontSize: width * 0.042,
   },
   optionButton: {
-    backgroundColor: '#f5f7fa',
+   
     paddingVertical: height * 0.018,
     paddingHorizontal: 16,
     marginVertical: 6,
@@ -253,6 +307,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: width * 0.04,
+    fontWeight: '600',
     color: '#000',
   },
   logoutBtn: {
@@ -260,13 +315,18 @@ const styles = StyleSheet.create({
     paddingVertical: height * 0.015,
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 20,
+    margin: 20,
   },
   logoutText: {
     color: '#D12D2D',
     fontWeight: '600',
     fontSize: width * 0.042,
-  },
+  },optionsHeader:{
+    marginVertical:width* 0.05,
+    borderRadius:10,
+    paddingHorizontal:width*0.02,
+    backgroundColor:"#fff"
+  }
 });
 
 export default ProfileScreen;

@@ -77,7 +77,7 @@ const AchievementsScreen: React.FC = () => {
           </Text>
           <Text style={styles.meta}>{item.startEnd}</Text>
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity >
           <Icon name="create-outline" size={20} color="#888" />
         </TouchableOpacity>
       </View>
@@ -102,6 +102,7 @@ const AchievementsScreen: React.FC = () => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.title}>Achievements</Text>
+        
         <Icon name="notifications-outline" size={22} color="#000" />
       </View>
 
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     marginVertical: height * 0.012,
     padding: width * 0.04,
     borderRadius: 12,
-    elevation: 1,
+
   },
   topRow: {
     flexDirection: 'row',
