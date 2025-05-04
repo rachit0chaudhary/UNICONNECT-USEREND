@@ -10,10 +10,10 @@ import {
   FlatList,
   Alert,
   ScrollView,
-  Linking
+  Linking,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
 import GradientHeader from '../../../components/LinearGradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -21,21 +21,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-const { width, height } = Dimensions.get('window');
-
-type RootStackParamList = {
-  Login: undefined;
-  EditProfileScreen: undefined;
-  ViewProfile: undefined;
-  MentorsScreen: undefined;
-  ScholarshipsScreen: undefined;
-  AchievementsScreen: undefined;
-  NoticeBoardScreen: undefined;
-  ComplaintsScreen: undefined;
-  CampusScreen: undefined;
-  NotificationScreen: undefined;
-  FAQsContainer: undefined;
-};
+const {width, height} = Dimensions.get('window');
 
 const user = {
   name: 'Harsh Panchal',
@@ -55,8 +41,8 @@ const options = [
   'Help & FAQ',
 ];
 
-const ProfileScreen: React.FC = () => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const ProfileScreen = () => {
+  const navigation = useNavigation();
 
   const handleLogout = () => {
     Alert.alert(
@@ -73,11 +59,11 @@ const ProfileScreen: React.FC = () => {
           onPress: () => navigation.replace('Login'),
         },
       ],
-      { cancelable: true }
+      {cancelable: true},
     );
   };
 
-  const handleOptionPress = (item: string) => {
+  const handleOptionPress = item => {
     switch (item) {
       case 'Scholarships':
         navigation.navigate('ScholarshipsScreen');
@@ -105,16 +91,18 @@ const ProfileScreen: React.FC = () => {
     }
   };
 
-  const renderOption = ({ item }: { item: string }) => (
-    <TouchableOpacity style={styles.optionButton} onPress={() => handleOptionPress(item)}>
+  const renderOption = ({item}) => (
+    <TouchableOpacity
+      style={styles.optionButton}
+      onPress={() => handleOptionPress(item)}>
       <Text style={styles.optionText}>{item}</Text>
     </TouchableOpacity>
   );
-  const handleNavigate = (screen: string) => {
+  const handleNavigate = screen => {
     if (screen === 'Admissions') {
       Linking.openURL('https://aharadaedu.in/');
     } else {
-      navigation.navigate(screen as never);
+      navigation.navigate(screen);
     }
   };
 
@@ -123,24 +111,32 @@ const ProfileScreen: React.FC = () => {
       <GradientHeader />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ paddingBottom: height * 0.08 }}
-        showsVerticalScrollIndicator={false}
-      >
+        contentContainerStyle={{paddingBottom: height * 0.08}}
+        showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.headerWrapper}>
-        <Text style={styles.headerText}>Profile</Text>
-        <TouchableOpacity onPress={() => handleNavigate('NotificationScreen')}>
-           <Icon name="notifications-outline" size={22} color="#000" />
-        </TouchableOpacity>
-      </View>
+          <Text style={styles.headerText}>Profile</Text>
+          <TouchableOpacity
+            onPress={() => handleNavigate('NotificationScreen')}>
+            <Icon name="notifications-outline" size={22} color="#000" />
+          </TouchableOpacity>
+        </View>
         <Text style={styles.name2}>Hello {user.name} 👋</Text>
         {/* User Info */}
         <View style={styles.userInfoRow}>
-          <Image source={{ uri: user.image }} style={styles.avatar} />
+          <Image source={{uri: user.image}} style={styles.avatar} />
           <View style={styles.userDetails}>
             <Text style={styles.name}>{user.name}</Text>
             <Text style={styles.meta}>
-            <Icon name="book" size={14} color="#000" style={styles.icon} />  {user.course}   <Icon name="calendar" size={14} color="#000" style={[styles.icon, { marginLeft: wp('3%') }]} />  {user.year}
+              <Icon name="book" size={14} color="#000" style={styles.icon} />{' '}
+              {user.course}{' '}
+              <Icon
+                name="calendar"
+                size={14}
+                color="#000"
+                style={[styles.icon, {marginLeft: wp('3%')}]}
+              />{' '}
+              {user.year}
             </Text>
             <Text style={styles.email}>{user.email}</Text>
           </View>
@@ -150,54 +146,54 @@ const ProfileScreen: React.FC = () => {
         <View style={styles.rowButtons}>
           <TouchableOpacity
             style={styles.outlinedBtn}
-            onPress={() => navigation.navigate('EditProfileScreen')}
-          >
+            onPress={() => navigation.navigate('EditProfileScreen')}>
             <Text style={styles.outlinedText}>Edit Profile</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.filledBtn}
-            onPress={() => navigation.navigate('ViewProfile')}
-          >
+            onPress={() => navigation.navigate('ViewProfile')}>
             <Text style={styles.filledText}>View Profile</Text>
           </TouchableOpacity>
         </View>
 
         {/* Mentors */}
-        <TouchableOpacity style={styles.mentorBtn} onPress={() => navigation.navigate('MentorsScreen')}>
-        <Image
-        style={styles.mentorImage}
-    source={require('../../../assets/images/mentorBtn.png')} // 👈 adjust the path as needed
-    resizeMode="contain"
-  />
+        <TouchableOpacity
+          style={styles.mentorBtn}
+          onPress={() => navigation.navigate('MentorsScreen')}>
+          <Image
+            style={styles.mentorImage}
+            source={require('../../../assets/images/mentorBtn.png')} // 👈 adjust the path as needed
+            resizeMode="contain"
+          />
         </TouchableOpacity>
 
         {/* Options List */}
         <View style={styles.optionsHeader}>
-        <FlatList
-          data={options}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={renderOption}
-          scrollEnabled={false}
-          contentContainerStyle={{ marginTop: 4 , }}
-        />
-           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-          <Text style={styles.logoutText}>Log Out</Text>
-        </TouchableOpacity>
+          <FlatList
+            data={options}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={renderOption}
+            scrollEnabled={false}
+            contentContainerStyle={{marginTop: 4}}
+          />
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+            <Text style={styles.logoutText}>Log Out</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Logout */}
-     
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, },
+  safeArea: {flex: 1},
   container: {
     paddingHorizontal: width * 0.05,
     paddingTop: height * 0.02,
-  },  headerWrapper: {
+  },
+  headerWrapper: {
     paddingHorizontal: wp('5%'),
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -208,7 +204,8 @@ const styles = StyleSheet.create({
     fontSize: wp('6%'),
     fontWeight: 'bold',
     color: '#004A79',
-  },  icon: {
+  },
+  icon: {
     marginRight: wp('1%'),
     marginTop: hp('2%'),
     paddingTop: hp('20%'),
@@ -223,10 +220,10 @@ const styles = StyleSheet.create({
   userInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },mentorImage:{
+  },
+  mentorImage: {
     width: width * 0.92,
     height: width * 0.16,
-   
   },
   avatar: {
     width: width * 0.2,
@@ -241,7 +238,8 @@ const styles = StyleSheet.create({
     fontSize: width * 0.035,
     fontWeight: '500',
     color: '#002B5B',
-  }, name2: {
+  },
+  name2: {
     fontSize: width * 0.045,
     fontWeight: '600',
     color: '#000',
@@ -288,7 +286,7 @@ const styles = StyleSheet.create({
   },
   mentorBtn: {
     backgroundColor: '#E8F0FE',
-    
+
     borderRadius: 10,
     alignItems: 'center',
     marginTop: height * 0.02,
@@ -299,7 +297,6 @@ const styles = StyleSheet.create({
     fontSize: width * 0.042,
   },
   optionButton: {
-   
     paddingVertical: height * 0.018,
     paddingHorizontal: 16,
     marginVertical: 6,
@@ -321,12 +318,13 @@ const styles = StyleSheet.create({
     color: '#D12D2D',
     fontWeight: '600',
     fontSize: width * 0.042,
-  },optionsHeader:{
-    marginVertical:width* 0.05,
-    borderRadius:10,
-    paddingHorizontal:width*0.02,
-    backgroundColor:"#fff"
-  }
+  },
+  optionsHeader: {
+    marginVertical: width * 0.05,
+    borderRadius: 10,
+    paddingHorizontal: width * 0.02,
+    backgroundColor: '#fff',
+  },
 });
 
 export default ProfileScreen;

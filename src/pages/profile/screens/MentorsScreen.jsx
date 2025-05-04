@@ -9,8 +9,8 @@ import {
   SafeAreaView,
   Dimensions,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/Ionicons';
 import GradientHeader from '../../../components/LinearGradient';
 import {
@@ -18,22 +18,9 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
-type RootStackParamList = {
-  Profile: undefined;
-};
-
-type Mentor = {
-  id: string;
-  name: string;
-  profilePic: string;
-  course: string;
-  year: string;
-  designation: string;
-};
-
-const mentorsData: Mentor[] = [
+const mentorsData = [
   {
     id: '1',
     name: 'Arun Kumar',
@@ -73,7 +60,8 @@ const mentorsData: Mentor[] = [
     course: 'BFA, GD',
     year: '2020-26',
     designation: 'Art Director, Apple',
-  },{
+  },
+  {
     id: '6',
     name: 'Arun Kumar',
     profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
@@ -115,29 +103,31 @@ const mentorsData: Mentor[] = [
   },
 ];
 
-const MentorsScreen: React.FC = () => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const MentorsScreen = () => {
+  const navigation = useNavigation();
 
-  const renderMentor = ({ item }: { item: Mentor }) => (
+  const renderMentor = item => (
     <View style={styles.card}>
-      <Image source={{ uri: item.profilePic }} style={styles.avatar} />
+      <Image source={{uri: item.profilePic}} style={styles.avatar} />
       <View style={styles.details}>
         <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.course}>{item.course} • {item.year}</Text>
-        <Text style={styles.designation} numberOfLines={1}>{item.designation}</Text>
+        <Text style={styles.course}>
+          {item.course} • {item.year}
+        </Text>
+        <Text style={styles.designation} numberOfLines={1}>
+          {item.designation}
+        </Text>
       </View>
     </View>
   );
 
-  const handleNavigate = (screen: string) => {
-
-      navigation.navigate(screen as never);
-    
+  const handleNavigate = screen => {
+    navigation.navigate(screen);
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <GradientHeader/>
+      <GradientHeader />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -150,9 +140,12 @@ const MentorsScreen: React.FC = () => {
       {/* Mentor List */}
       <FlatList
         data={mentorsData}
-        keyExtractor={(item) => item.id}
+        keyExtractor={item => item.id}
         renderItem={renderMentor}
-        contentContainerStyle={{ paddingBottom: height * 0.1,marginTop: height * 0.05 }}
+        contentContainerStyle={{
+          paddingBottom: height * 0.1,
+          marginTop: height * 0.05,
+        }}
         showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>

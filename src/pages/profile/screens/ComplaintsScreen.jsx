@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -11,19 +11,21 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import GradientHeader from '../../../components/LinearGradient';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
-const ComplaintsScreen: React.FC = () => {
+const ComplaintsScreen = () => {
   const navigation = useNavigation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const maxChars = 500;
 
   const handleSubmit = () => {
-    Alert.alert('Complaint Submitted', 'Your grievance has been received.', [{ text: 'OK' }]);
+    Alert.alert('Complaint Submitted', 'Your grievance has been received.', [
+      {text: 'OK'},
+    ]);
     setTitle('');
     setDescription('');
   };
@@ -38,22 +40,23 @@ const ComplaintsScreen: React.FC = () => {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complaints</Text>
         <TouchableOpacity>
-        <Icon name="notifications-outline" size={22} color="#000" />
+          <Icon name="notifications-outline" size={22} color="#000" />
         </TouchableOpacity>
       </View>
 
       {/* Form */}
       <ScrollView
-  contentContainerStyle={styles.content}
-  showsVerticalScrollIndicator={false}
->
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Submit Complaints & Grienvances</Text>
-        <Text style={styles.subtitle}>Make sure to keep them valid and respectful</Text>
+        <Text style={styles.subtitle}>
+          Make sure to keep them valid and respectful
+        </Text>
 
         <TextInput
           style={styles.input}
           placeholder="Complaint Title"
-           placeholderTextColor="#074872"
+          placeholderTextColor="#074872"
           value={title}
           onChangeText={setTitle}
         />
@@ -84,7 +87,6 @@ const ComplaintsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-   
   },
   header: {
     paddingVertical: height * 0.025,

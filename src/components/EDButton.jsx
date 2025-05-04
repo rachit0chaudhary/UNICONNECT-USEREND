@@ -1,25 +1,17 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
+import {TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-interface EDButtonProps {
-  title: string;
-  onPress: () => void;
-  disabled?: boolean;
-  style?: ViewStyle;
-}
-
-const EDButton: React.FC<EDButtonProps> = ({ title, onPress, disabled, style }) => {
+const EDButton = ({title, onPress, disabled, style}) => {
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[styles.button, disabled && styles.disabled, style]}
       activeOpacity={0.8}
-      disabled={disabled}
-    >
+      disabled={disabled}>
       <Text style={styles.buttonText}>{title}</Text>
     </TouchableOpacity>
   );
@@ -29,7 +21,7 @@ export default EDButton;
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#0073A6',
+    backgroundColor: '#004A79',
     paddingVertical: hp('1.8%'),
     borderRadius: wp('4%'),
     alignItems: 'center',

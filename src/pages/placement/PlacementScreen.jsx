@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, {useRef, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -13,31 +13,66 @@ import {
 } from 'react-native';
 import GradientHeader from '../../components/LinearGradient';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
 const bannerData = [
-    { id: '1', image: require('../../assets/images/placementBanner1.png') },
-    { id: '2', image: require('../../assets/images/placementBanner1.png') },
-    { id: '3', image: require('../../assets/images/placementBanner1.png') },
-  ];
-  
+  {id: '1', image: require('../../assets/images/placementBanner1.png')},
+  {id: '2', image: require('../../assets/images/placementBanner1.png')},
+  {id: '3', image: require('../../assets/images/placementBanner1.png')},
+];
 
 const recruiter1 = [
-  { id: '1', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Netflix_logo.svg/1200px-Netflix_logo.svg.png' },
-  { id: '2', logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSaEMwfL3sYADsdq8Oika7y5SCRGYqspM1Pw&s' },
-  { id: '3', logo: 'https://mapemond.com/wp-content/uploads/2019/05/Blog-1-1.png' },
-  { id: '4', logo: 'https://static.dezeen.com/uploads/2021/11/meta-facebook-rebranding-name-news_dezeen_2364_col_hero2.jpg' },
-  { id: '5', logo: 'https://i.pinimg.com/736x/54/2f/00/542f00ae4cf7c385dadb921e739432c9.jpg' },
-  { id: '6', logo: 'https://static.vecteezy.com/system/resources/previews/014/018/563/non_2x/amazon-logo-on-transparent-background-free-vector.jpg' },
+  {
+    id: '1',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Netflix_logo.svg/1200px-Netflix_logo.svg.png',
+  },
+  {
+    id: '2',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSaEMwfL3sYADsdq8Oika7y5SCRGYqspM1Pw&s',
+  },
+  {
+    id: '3',
+    logo: 'https://mapemond.com/wp-content/uploads/2019/05/Blog-1-1.png',
+  },
+  {
+    id: '4',
+    logo: 'https://static.dezeen.com/uploads/2021/11/meta-facebook-rebranding-name-news_dezeen_2364_col_hero2.jpg',
+  },
+  {
+    id: '5',
+    logo: 'https://i.pinimg.com/736x/54/2f/00/542f00ae4cf7c385dadb921e739432c9.jpg',
+  },
+  {
+    id: '6',
+    logo: 'https://static.vecteezy.com/system/resources/previews/014/018/563/non_2x/amazon-logo-on-transparent-background-free-vector.jpg',
+  },
 ];
 const recruiter2 = [
-    { id: '1', logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCJAU2kKzC06HGiJK_evOgtIO6V7gzWzCuww&s' },
-    { id: '2', logo: 'https://1000logos.net/wp-content/uploads/2020/08/Infosys-Logo.jpg' },
-    { id: '3', logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTPAWYqoR1E-YMPwd869I0X2WuToOjTrPXgQ&s' },
-    { id: '4', logo: 'https://static.dezeen.com/uploads/2021/11/meta-facebook-rebranding-name-news_dezeen_2364_col_hero2.jpg' },
-    { id: '5', logo: 'https://i.pinimg.com/736x/54/2f/00/542f00ae4cf7c385dadb921e739432c9.jpg' },
-    { id: '6', logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzac8b2HE_gybK-u6G3OpFYrEbZvxT6biqSA&s'}
-  ];
+  {
+    id: '1',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCJAU2kKzC06HGiJK_evOgtIO6V7gzWzCuww&s',
+  },
+  {
+    id: '2',
+    logo: 'https://1000logos.net/wp-content/uploads/2020/08/Infosys-Logo.jpg',
+  },
+  {
+    id: '3',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTPAWYqoR1E-YMPwd869I0X2WuToOjTrPXgQ&s',
+  },
+  {
+    id: '4',
+    logo: 'https://static.dezeen.com/uploads/2021/11/meta-facebook-rebranding-name-news_dezeen_2364_col_hero2.jpg',
+  },
+  {
+    id: '5',
+    logo: 'https://i.pinimg.com/736x/54/2f/00/542f00ae4cf7c385dadb921e739432c9.jpg',
+  },
+  {
+    id: '6',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzac8b2HE_gybK-u6G3OpFYrEbZvxT6biqSA&s',
+  },
+];
 
 const placements = [
   {
@@ -55,7 +90,8 @@ const placements = [
     location: 'Remote',
     salary: 'INR 85,000 per month',
     logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTPAWYqoR1E-YMPwd869I0X2WuToOjTrPXgQ&s',
-  },  {
+  },
+  {
     id: '3',
     title: 'Customer Success Manager',
     company: 'ExinCare',
@@ -73,16 +109,16 @@ const placements = [
   },
 ];
 
-const PlacementScreen: React.FC = () => {
+const PlacementScreen = () => {
   const scrollX = useRef(new Animated.Value(0)).current;
-  const bannerFlatListRef = useRef<FlatList>(null);
+  const bannerFlatListRef = useRef < FlatList > null;
   const [bannerIndex, setBannerIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setBannerIndex((prev) => {
+      setBannerIndex(prev => {
         const next = (prev + 1) % bannerData.length;
-        bannerFlatListRef.current?.scrollToIndex({ index: next, animated: true });
+        bannerFlatListRef.current?.scrollToIndex({index: next, animated: true});
         return next;
       });
     }, 4000);
@@ -91,7 +127,7 @@ const PlacementScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-    <GradientHeader />
+      <GradientHeader />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
@@ -99,15 +135,14 @@ const PlacementScreen: React.FC = () => {
         </View>
 
         {/* Success Banner */}
-      {/* Success Banner */}
-<View style={styles.successBanner}>
-  <Image
-    source={require('../../assets/images/successImage.png')} // 👈 adjust the path as needed
-    style={styles.successImage}
-    resizeMode="contain"
-  />
-</View>
-
+        {/* Success Banner */}
+        <View style={styles.successBanner}>
+          <Image
+            source={require('../../assets/images/successImage.png')} // 👈 adjust the path as needed
+            style={styles.successImage}
+            resizeMode="contain"
+          />
+        </View>
 
         {/* Stats & Report */}
         <View style={styles.statsRow}>
@@ -126,20 +161,20 @@ const PlacementScreen: React.FC = () => {
 
         {/* Banner Carousel */}
         <FlatList
-  ref={bannerFlatListRef}
-  horizontal
-  data={bannerData}
-  keyExtractor={(item) => item.id}
-  renderItem={({ item }) => (
-    <Image source={item.image} style={styles.bannerImage} />
-  )}
-  showsHorizontalScrollIndicator={false}
-  pagingEnabled
-  onScroll={Animated.event(
-    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-    { useNativeDriver: false }
-  )}
-/>
+          ref={bannerFlatListRef}
+          horizontal
+          data={bannerData}
+          keyExtractor={item => item.id}
+          renderItem={({item}) => (
+            <Image source={item.image} style={styles.bannerImage} />
+          )}
+          showsHorizontalScrollIndicator={false}
+          pagingEnabled
+          onScroll={Animated.event(
+            [{nativeEvent: {contentOffset: {x: scrollX}}}],
+            {useNativeDriver: false},
+          )}
+        />
 
         {/* Recruiters */}
         <Text style={styles.sectionTitle}>Our Recruiters</Text>
@@ -147,46 +182,44 @@ const PlacementScreen: React.FC = () => {
           ref={bannerFlatListRef}
           horizontal
           data={recruiter1}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           numColumns={1}
-          renderItem={({ item }) => (
+          renderItem={({item}) => (
             <View style={styles.recruiterBox}>
-              <Image source={{ uri: item.logo }} style={styles.recruiterLogo} />
+              <Image source={{uri: item.logo}} style={styles.recruiterLogo} />
             </View>
           )}
           showsHorizontalScrollIndicator={false}
           pagingEnabled
           onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-            { useNativeDriver: false }
+            [{nativeEvent: {contentOffset: {x: scrollX}}}],
+            {useNativeDriver: false},
           )}
-          
         />
-         <FlatList
+        <FlatList
           ref={bannerFlatListRef}
           horizontal
           data={recruiter2}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           numColumns={1}
-          renderItem={({ item }) => (
+          renderItem={({item}) => (
             <View style={styles.recruiterBox}>
-              <Image source={{ uri: item.logo }} style={styles.recruiterLogo} />
+              <Image source={{uri: item.logo}} style={styles.recruiterLogo} />
             </View>
           )}
           showsHorizontalScrollIndicator={false}
           pagingEnabled
           onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-            { useNativeDriver: false }
-          )}          
+            [{nativeEvent: {contentOffset: {x: scrollX}}}],
+            {useNativeDriver: false},
+          )}
         />
-
 
         {/* Placements */}
         <FlatList
           data={placements}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
+          keyExtractor={item => item.id}
+          renderItem={({item}) => (
             <View style={styles.placementCard}>
               <View style={styles.placementInfo}>
                 <Text style={styles.placementTitle}>{item.title}</Text>
@@ -194,11 +227,11 @@ const PlacementScreen: React.FC = () => {
                 <Text style={styles.placementLocation}>{item.location}</Text>
                 <Text style={styles.placementSalary}>{item.salary}</Text>
               </View>
-              <Image source={{ uri: item.logo }} style={styles.companyLogo} />
+              <Image source={{uri: item.logo}} style={styles.companyLogo} />
             </View>
           )}
           scrollEnabled={false}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{paddingBottom: 80}}
         />
       </ScrollView>
     </SafeAreaView>
@@ -206,7 +239,7 @@ const PlacementScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
+  safeArea: {flex: 1},
   header: {
     padding: width * 0.05,
     paddingHorizontal: width * 0.34,
@@ -280,13 +313,12 @@ const styles = StyleSheet.create({
     padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
-   
   },
   recruiterLogo: {
     width: width * 0.2,
     height: height * 0.05,
     resizeMode: 'contain',
-   borderRadius: 8
+    borderRadius: 8,
   },
   placementCard: {
     flexDirection: 'row',
@@ -325,12 +357,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     resizeMode: 'contain',
-  },successImage: {
+  },
+  successImage: {
     width: width * 1,
     height: height * 0.22,
     alignSelf: 'center',
-  }
-  
+  },
 });
 
 export default PlacementScreen;

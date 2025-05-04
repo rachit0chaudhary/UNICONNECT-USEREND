@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -13,8 +13,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import GradientHeader from '../../../components/LinearGradient';
 import EDInputBox from '../../../components/EDInputBox';
-const { width, height } = Dimensions.get('window');
-
+const {width, height} = Dimensions.get('window');
 
 const EditProfileScreen = () => {
   const [name, setName] = useState('Harsh Panchal');
@@ -26,7 +25,7 @@ const EditProfileScreen = () => {
     console.log('Pick image');
   };
 
-  const updateLink = (index: number, text: string) => {
+  const updateLink = (index, text) => {
     const updatedLinks = [...socialLinks];
     updatedLinks[index] = text;
     setSocialLinks(updatedLinks);
@@ -41,7 +40,7 @@ const EditProfileScreen = () => {
   };
 
   const handleSave = () => {
-    console.log('Saved profile with:', { name, selectedCourse, socialLinks });
+    console.log('Saved profile with:', {name, selectedCourse, socialLinks});
   };
 
   return (
@@ -59,57 +58,58 @@ const EditProfileScreen = () => {
             }}
             style={styles.profileImage}
           />
-          <TouchableOpacity style={styles.changePictureBtn} onPress={handleImagePick}>
+          <TouchableOpacity
+            style={styles.changePictureBtn}
+            onPress={handleImagePick}>
             <Ionicons name="pencil" size={18} color="#000" />
             <Text style={styles.changePictureText}>Change Picture</Text>
           </TouchableOpacity>
         </View>
 
         {/* Name */}
-       
-       <View style={styles.inputContainer}>
-        <EDInputBox
-       label="Enter Name"
-       type="numeric"
-       value={name}
-       onChangeText={setName}
-       placeholder="9876543210"
-       maxLength={10}
-       />
 
-        {/* Course */}
-       
-        <EDInputBox
-
-       label="Your Course"
-       type="numeric"
-       value={selectedCourse}
-       onChangeText={setName}
-       placeholder="9876543210"
-       maxLength={10}
-       />
-
-        {/* Social Links */}
-
-        {socialLinks.map((link, index) => (
-          // <TextInput
-          //   key={index}
-          //   value={link}
-          //   onChangeText={(text) => updateLink(index, text)}
-          //   style={styles.input}
-          //   placeholder={`Link ${index + 1}`}
-          // />
+        <View style={styles.inputContainer}>
           <EDInputBox
-          key={index}
-          label="Social Links"
-          type="numeric"
-          value={link}
-          onChangeText={(text) => updateLink(index, text)}
-          placeholder="9876543210"
-          maxLength={10}
+            label="Enter Name"
+            type="numeric"
+            value={name}
+            onChangeText={setName}
+            placeholder="9876543210"
+            maxLength={10}
           />
-        ))}
-</View>
+
+          {/* Course */}
+
+          <EDInputBox
+            label="Your Course"
+            type="numeric"
+            value={selectedCourse}
+            onChangeText={setName}
+            placeholder="9876543210"
+            maxLength={10}
+          />
+
+          {/* Social Links */}
+
+          {socialLinks.map((link, index) => (
+            // <TextInput
+            //   key={index}
+            //   value={link}
+            //   onChangeText={(text) => updateLink(index, text)}
+            //   style={styles.input}
+            //   placeholder={`Link ${index + 1}`}
+            // />
+            <EDInputBox
+              key={index}
+              label="Social Links"
+              type="numeric"
+              value={link}
+              onChangeText={text => updateLink(index, text)}
+              placeholder="9876543210"
+              maxLength={10}
+            />
+          ))}
+        </View>
         {/* Add More */}
         <TouchableOpacity style={styles.addMore} onPress={handleAddMoreLinks}>
           <Ionicons name="add-circle-outline" size={20} color="#999" />
@@ -227,6 +227,5 @@ const styles = StyleSheet.create({
     fontSize: width * 0.04,
   },
 });
-
 
 export default EditProfileScreen;

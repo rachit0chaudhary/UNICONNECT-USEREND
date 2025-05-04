@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, {useRef, useState} from 'react';
 import {
   SafeAreaView,
   Text,
@@ -8,59 +8,60 @@ import {
   Platform,
   Image,
   TextInput,
+  Alert,
 } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import {useDispatch} from 'react-redux';
+import {loginOtp} from '../../../redux/auth/authApi';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-type RootStackParamList = {
-  Login: undefined;
-  OTPVerification: { phone: string };
-  HomeScreen: undefined;
-  BottomTab: undefined;
-};
+const OTPVerification = ({route, navigation}) => {
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otpStatus, setOtpStatus] = useState('default');
 
-type Props = NativeStackScreenProps<RootStackParamList, 'OTPVerification'>;
+  const inputRefs = useRef([]);
 
-const OTPVerification = ({ route, navigation }: Props) => {
-  const [otp, setOtp] = useState(['', '', '', '']);
-  const [otpStatus, setOtpStatus] = useState<'default' | 'error' | 'success'>('default');
+  const phone = route?.params?.phone || '+91';
+  const dispatch = useDispatch();
 
-  const inputRefs = useRef<TextInput[]>([]);
-
-  const phone = route.params?.phone || '+91';
-
-  const handleChange = (text: string, index: number) => {
+  const handleChange = (text, index) => {
     const newOtp = [...otp];
     newOtp[index] = text;
     setOtp(newOtp);
-  
-    if (text && index < 3) {
+
+    if (text && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
-  
+
     const combinedOtp = newOtp.join('');
-    if (combinedOtp.length === 4) {
-      validateOtp(combinedOtp);
+    if (combinedOtp.length === 6) {
+      validateOtp(combinedOtp, phone);
     }
   };
-  
-  const handleKeyPress = (e: any, index: number) => {
+
+  const handleKeyPress = (e, index) => {
     if (e.nativeEvent.key === 'Backspace' && otp[index] === '' && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
   };
-  
 
-  const validateOtp = (enteredOtp: string) => {
-    if (enteredOtp === '2222') {
-      setOtpStatus('success');
-      setTimeout(() => navigation.replace('BottomTab'), 1000);
-    } else {
-      setOtpStatus('error');
-    }
+  const validateOtp = (enteredOtp, phone) => {
+    dispatch(
+      loginOtp({
+        phone,
+        otp: enteredOtp,
+      }),
+    )
+      .unwrap()
+      .then(() => {
+        navigation.navigate('HomeScreen');
+      })
+      .catch(err => {
+        setOtpStatus('error');
+        Alert.alert('Login Failed', err.message);
+      });
   };
 
   const getBorderColor = () => {
@@ -78,8 +79,7 @@ const OTPVerification = ({ route, navigation }: Props) => {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.container}
-      >
+        style={styles.container}>
         <View style={styles.logoWrapper}>
           <Image
             source={require('../../../assets/images/logo.png')}
@@ -95,20 +95,19 @@ const OTPVerification = ({ route, navigation }: Props) => {
             <Text style={styles.phone}>{phone}</Text>
           </Text>
 
-          {/* Editable OTP Boxes */}
           <View style={styles.otpContainer}>
             {otp.map((digit, index) => (
-             <TextInput
-             key={index}
-             ref={(ref) => (inputRefs.current[index] = ref!)}
-             value={digit}
-             onChangeText={(text) => handleChange(text, index)}
-             onKeyPress={(e) => handleKeyPress(e, index)}
-             maxLength={1}
-             keyboardType="number-pad"
-             style={[styles.otpBox, { borderColor: getBorderColor() }]}
-             returnKeyType="done"
-           />           
+              <TextInput
+                key={index}
+                ref={ref => (inputRefs.current[index] = ref)}
+                value={digit}
+                onChangeText={text => handleChange(text, index)}
+                onKeyPress={e => handleKeyPress(e, index)}
+                maxLength={1}
+                keyboardType="number-pad"
+                style={[styles.otpBox, {borderColor: getBorderColor()}]}
+                returnKeyType="done"
+              />
             ))}
           </View>
 

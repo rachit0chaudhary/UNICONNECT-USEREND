@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -6,91 +6,224 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
-  Linking
+  Linking,
+  PermissionsAndroid,
+  Platform,
+  Alert,
 } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import GradientHeader from '../../../components/LinearGradient';
+import {launchImageLibrary} from 'react-native-image-picker';
+import {uploadUserStory} from '../../../services/storyService';
+import {showMessage} from 'react-native-flash-message';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useSelector} from 'react-redux';
+import {BASE_URL} from '../../../config/url';
 
+import {
+  check,
+  request,
+  PERMISSIONS,
+  RESULTS,
+  openSettings,
+} from 'react-native-permissions';
 
 const HomeScreen = () => {
   const navigation = useNavigation();
 
-  const handleNavigate = (screen: string) => {
+  const [visibleStories, setVisibleStories] = useState([]);
+
+  const token = useSelector(state => state.auth.token);
+
+  const handleNavigate = screen => {
     if (screen === 'Admissions') {
       Linking.openURL('https://aharadaedu.in/');
     } else {
-      navigation.navigate(screen as never);
+      navigation.navigate(screen);
+    }
+  };
+
+  const requestAppPermissions = async () => {
+    try {
+      // Gallery Permission
+      const galleryPermission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.PHOTO_LIBRARY
+          : Platform.Version >= 33
+          ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+          : PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE;
+
+      const galleryResult = await request(galleryPermission);
+      if (
+        galleryResult === RESULTS.BLOCKED ||
+        galleryResult === RESULTS.DENIED
+      ) {
+        Alert.alert(
+          'Gallery Permission Required',
+          'Please enable gallery access from settings to upload stories or posts.',
+          [
+            {text: 'Cancel', style: 'cancel'},
+            {text: 'Open Settings', onPress: () => openSettings()},
+          ],
+        );
+      }
+
+      // Push Notification Permission (Android 13+)
+      if (Platform.OS === 'android' && Platform.Version >= 33) {
+        const notifResult = await request(
+          PERMISSIONS.ANDROID.POST_NOTIFICATIONS,
+        );
+        if (notifResult === RESULTS.BLOCKED || notifResult === RESULTS.DENIED) {
+          Alert.alert(
+            'Notifications Disabled',
+            'Please enable notifications to receive alerts and messages.',
+            [
+              {text: 'Cancel', style: 'cancel'},
+              {text: 'Open Settings', onPress: () => openSettings()},
+            ],
+          );
+        }
+      }
+
+      // Optional: Location Permission (Uncomment if you use location tagging)
+      // const locationPermission =
+      //   Platform.OS === 'ios'
+      //     ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+      //     : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+      //
+      // const locationResult = await request(locationPermission);
+      // if (locationResult === RESULTS.BLOCKED || locationResult === RESULTS.DENIED) {
+      //   Alert.alert(
+      //     'Location Permission Required',
+      //     'Please enable location access to tag your stories or posts.',
+      //     [
+      //       { text: 'Cancel', style: 'cancel' },
+      //       { text: 'Open Settings', onPress: () => openSettings() },
+      //     ]
+      //   );
+      // }
+    } catch (error) {
+      console.error('Permission request error:', error);
+    }
+  };
+  useEffect(() => {
+    console.log('token', token);
+    const fetchStories = async () => {
+      console.log('token');
+      try {
+        const response = await axios.get(`${BASE_URL}story/visible`, {
+          headers: {Authorization: `Bearer ${token}`},
+        });
+        console.log('tried', response);
+        setVisibleStories(response.data?.stories || []);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchStories();
+    requestAppPermissions();
+  }, []);
+
+  const handleAddStory = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'mixed',
+        selectionLimit: 1,
+      });
+
+      if (result.didCancel || !result.assets?.[0]) return;
+
+      const file = result.assets[0];
+      const contentType = file.type?.includes('video') ? 'video' : 'image';
+
+      const response = await uploadUserStory(file, contentType, '');
+
+      if (response.status === 201) {
+        showMessage({
+          message: 'Story submitted successfully!',
+          type: 'success',
+        });
+      } else {
+        throw new Error(response.data?.error || 'Upload failed');
+      }
+    } catch (error) {
+      console.error('Story upload error:', error.message);
+      showMessage({
+        message: 'Failed to upload story',
+        description: error.message,
+        type: 'danger',
+      });
     }
   };
 
   return (
     <View style={styles.safeArea}>
-      {/* Header */}
-      <GradientHeader/>
+      <GradientHeader />
       <View style={styles.headerWrapper}>
         <Text style={styles.headerText}>Aharada Education</Text>
         <TouchableOpacity onPress={() => handleNavigate('NotificationScreen')}>
-           <Icon name="notifications-outline" size={22} color="#000" />
+          <Icon name="notifications-outline" size={22} color="#000" />
         </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Stories Section */}
         <View style={styles.storiesWrapper}>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-    {/* Post your story */}
-    <TouchableOpacity style={styles.storyItem}>
-      <View style={styles.postStoryBox}>
-        {/* <View style={styles.layeredPreview}>
-          <View style={styles.layerBack} />
-          <View style={styles.layerFront} />
-        </View> */}
-      <Image
-  source={require('../../../assets/images/addPost.png')}
-  style={styles.addStoryBackgroundImage}
-/>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <TouchableOpacity
+              style={styles.storyItem}
+              onPress={() => handleNavigate('AddStoryScreen')}>
+              <View style={styles.postStoryBox}>
+                <Image
+                  source={require('../../../assets/images/addPost.png')}
+                  style={styles.addStoryBackgroundImage}
+                />
+                <View style={styles.profileWithPlus}>
+                  <Image
+                    source={{
+                      uri: 'https://randomuser.me/api/portraits/men/1.jpg',
+                    }}
+                    style={styles.profileImage}
+                  />
+                  <View style={styles.plusCircle}>
+                    <Icon name="plus" size={12} color="#fff" />
+                  </View>
+                </View>
+              </View>
+              <Text style={styles.storyLabel}>Post your story</Text>
+            </TouchableOpacity>
 
-        <View style={styles.profileWithPlus}>
-          <Image
-            source={{ uri: 'https://randomuser.me/api/portraits/men/1.jpg' }}
-            style={styles.profileImage}
-          />
-          <View style={styles.plusCircle}>
-            <Icon name="plus" size={12} color="#fff" />
-          </View>
+            {visibleStories.map((story, idx) => (
+              <TouchableOpacity
+                key={story._id}
+                style={styles.storyItem}
+                onPress={() => navigation.navigate('FullStoryScreen', {story})}>
+                <View style={styles.userStoryBox}>
+                  <Image
+                    source={{uri: story.contentUrl}}
+                    style={styles.storyBackgroundImage}
+                  />
+
+                  <View style={styles.profileContainer}>
+                    <Image
+                      source={{uri: story.postedByUser?.profileImage}}
+                      style={styles.profileImage}
+                    />
+                  </View>
+                </View>
+                <Text style={styles.storyLabel}>
+                  {story.postedByUser?.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
-      </View>
-      <Text style={styles.storyLabel}>Post your story</Text>
-    </TouchableOpacity>
 
-    {/* User Stories */}
-    {[3, 4, 5,6,7].map((id, idx) => (
-      <TouchableOpacity key={idx} style={styles.storyItem}>
-        <View style={styles.userStoryBox}>
-          <Image
-            source={{ uri: `https://randomuser.me/api/portraits/men/${id}.jpg` }}
-            style={styles.storyBackgroundImage}
-          />
-          <View style={styles.profileContainer}>
-            <Image
-              source={{ uri: `https://randomuser.me/api/portraits/men/${id}.jpg` }}
-              style={styles.profileImage}
-            />
-          </View>
-        </View>
-        <Text style={styles.storyLabel}>Arun Kumar</Text>
-      </TouchableOpacity>
-    ))}
-  </ScrollView>
-</View>
-
-
-        {/* Feature Grid as Images */}
         <View style={styles.featuresWrapper}>
           {[
             {
@@ -117,8 +250,7 @@ const HomeScreen = () => {
             <TouchableOpacity
               key={idx}
               onPress={() => handleNavigate(item.screen)}
-              style={styles.featureImageWrapper}
-            >
+              style={styles.featureImageWrapper}>
               <Image
                 source={item.image}
                 style={styles.featureImage}
@@ -128,7 +260,6 @@ const HomeScreen = () => {
           ))}
         </View>
 
-        {/* Banners */}
         <Image
           source={require('../../../assets/images/banner1.png')}
           style={styles.banner}
@@ -145,6 +276,8 @@ const HomeScreen = () => {
 };
 
 export default HomeScreen;
+
+// (All styles remain unchanged — you can keep using what you shared above)
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -194,7 +327,7 @@ const styles = StyleSheet.create({
   },
   featureImageWrapper: {
     width: '47%',
-    height: "20%",
+    height: '20%',
     aspectRatio: 1.1,
     marginBottom: hp('1%'),
     borderRadius: wp('3%'),
@@ -210,13 +343,14 @@ const styles = StyleSheet.create({
     height: hp('20%'),
     marginBottom: hp('2%'),
     borderRadius: wp('3%'),
-  },storyBoxWrapper: {
+  },
+  storyBoxWrapper: {
     width: wp('18%'),
     height: wp('10%'),
     marginBottom: hp('1%'),
     position: 'relative',
   },
-  
+
   storyUploadBox: {
     width: '100%',
     height: '80%',
@@ -225,7 +359,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  
+
   storyOverlayAvatar: {
     width: wp('7%'),
     height: wp('7%'),
@@ -235,13 +369,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -wp('2%'),
     right: -wp('2%'),
-  },storyBox: {
+  },
+  storyBox: {
     width: wp('18%'),
     height: wp('22%'),
     position: 'relative',
     marginBottom: hp('1%'),
   },
-  
+
   storyPreviewBox: {
     width: '100%',
     height: '100%',
@@ -251,7 +386,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  
+
   storyAvatarSmall: {
     width: wp('7%'),
     height: wp('7%'),
@@ -262,7 +397,7 @@ const styles = StyleSheet.create({
     bottom: -wp('2%'),
     right: -wp('2%'),
   },
-  
+
   postStoryBox: {
     width: wp('25%'),
     height: wp('35%'),
@@ -278,12 +413,12 @@ const styles = StyleSheet.create({
     // shadowRadius: 4,
     // elevation: 3,
   },
-  
+
   layeredPreview: {
     position: 'absolute',
     top: wp('6%'),
   },
-  
+
   layerBack: {
     width: wp('14%'),
     height: wp('14%'),
@@ -292,7 +427,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: wp('2%'),
   },
-  
+
   layerFront: {
     width: wp('14%'),
     height: wp('14%'),
@@ -300,13 +435,13 @@ const styles = StyleSheet.create({
     borderRadius: wp('2%'),
     zIndex: 1,
   },
-  
+
   profileWithPlus: {
     position: 'absolute',
     bottom: wp('4%'),
     alignItems: 'center',
   },
-  
+
   profileImage: {
     width: wp('10%'),
     height: wp('10%'),
@@ -314,7 +449,7 @@ const styles = StyleSheet.create({
     // borderWidth: 2,
     // borderColor: '#fff',
   },
-  
+
   plusCircle: {
     position: 'absolute',
     bottom: -wp('1%'),
@@ -326,7 +461,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  
+
   userStoryBox: {
     width: wp('25%'),
     height: wp('35%'),
@@ -335,7 +470,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: '#eee',
   },
-  
+
   storyBackgroundImage: {
     width: '100%',
     height: '100%',
@@ -353,14 +488,11 @@ const styles = StyleSheet.create({
     padding: 2,
     backgroundColor: '#fff',
   },
-  
+
   storyLabel: {
     fontSize: wp('3.2%'),
     color: '#000',
     marginTop: hp('0.5%'),
     textAlign: 'center',
   },
-  
-  
-  
 });

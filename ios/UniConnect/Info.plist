@@ -24,16 +24,40 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+
+	<!-- Camera Permission -->
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to let you upload a story or post a photo/video.</string>
+
+	<!-- Microphone Permission -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need access to your microphone to record audio in videos.</string>
+
+	<!-- Photo Library (read) Permission -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your gallery to let you select photos and videos.</string>
+
+	<!-- Photo Library (write) Permission -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need permission to save your created content to the photo library.</string>
+
+	<!-- Push Notifications -->
+	<key>NSUserNotificationUsageDescription</key>
+	<string>We use notifications to keep you updated about new likes, comments, and story views.</string>
+
+	<!-- App Transport Security -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
-	  <!-- Do not change NSAllowsArbitraryLoads to true, or you will risk app rejection! -->
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+
+	<!-- Optional: Location Permission (leave string empty or update as needed) -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>This app uses your location to tag stories or posts if enabled.</string>
+
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, {useState, useRef} from 'react';
 import {
   View,
   Text,
@@ -9,64 +9,72 @@ import {
   Dimensions,
   Image,
   SafeAreaView,
-} from "react-native";
-import Ionicons from "react-native-vector-icons/Ionicons";
-import GradientHeader from "../../../components/LinearGradient";
-import { useNavigation } from "@react-navigation/native";
-import { ScrollView } from "react-native-gesture-handler";
+} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import GradientHeader from '../../../components/LinearGradient';
+import {useNavigation} from '@react-navigation/native';
+import {ScrollView} from 'react-native-gesture-handler';
 
-const { width, height } = Dimensions.get("window");
+const {width, height} = Dimensions.get('window');
 
 const faqData = [
   {
-    id: "1",
-    question: "How do I access my semester results?",
-    answer: "You can check your results under the 'Exam Room' section in the app.",
+    id: '1',
+    question: 'How do I access my semester results?',
+    answer:
+      "You can check your results under the 'Exam Room' section in the app.",
   },
   {
-    id: "2",
-    question: "Where can I apply for scholarships?",
-    answer: "Go to the 'Scholarships' tab in your profile and browse available options.",
+    id: '2',
+    question: 'Where can I apply for scholarships?',
+    answer:
+      "Go to the 'Scholarships' tab in your profile and browse available options.",
   },
   {
-    id: "3",
-    question: "How can I contact the administration office?",
-    answer: "You can reach out via the 'Contact Us' section or visit the admin block directly.",
+    id: '3',
+    question: 'How can I contact the administration office?',
+    answer:
+      "You can reach out via the 'Contact Us' section or visit the admin block directly.",
   },
   {
-    id: "4",
-    question: "How do I update my profile picture?",
-    answer: "Navigate to Edit Profile in your profile tab and tap on 'Change Picture'.",
+    id: '4',
+    question: 'How do I update my profile picture?',
+    answer:
+      "Navigate to Edit Profile in your profile tab and tap on 'Change Picture'.",
   },
   {
-    id: "5",
-    question: "What is the deadline for placement registrations?",
-    answer: "Deadlines are announced in the 'Placements' section—please keep an eye there.",
+    id: '5',
+    question: 'What is the deadline for placement registrations?',
+    answer:
+      "Deadlines are announced in the 'Placements' section—please keep an eye there.",
   },
   {
-    id: "6",
-    question: "How to lodge a complaint or grievance?",
-    answer: "Go to your Profile → Complaints & Grievances → Submit your complaint.",
+    id: '6',
+    question: 'How to lodge a complaint or grievance?',
+    answer:
+      'Go to your Profile → Complaints & Grievances → Submit your complaint.',
   },
   {
-    id: "7",
-    question: "Can I connect with alumni mentors?",
-    answer: "Yes, under your profile section tap on 'Your mentors' to browse alumni.",
+    id: '7',
+    question: 'Can I connect with alumni mentors?',
+    answer:
+      "Yes, under your profile section tap on 'Your mentors' to browse alumni.",
   },
   {
-    id: "8",
-    question: "Is there a way to download the college brochure?",
-    answer: "Yes, tap on 'Download Brochure' on the home or application screen.",
+    id: '8',
+    question: 'Is there a way to download the college brochure?',
+    answer:
+      "Yes, tap on 'Download Brochure' on the home or application screen.",
   },
 ];
 
 const FAQsContainer = () => {
   const navigation = useNavigation();
-  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const [expandedItem, setExpandedItem] = (useState < string) | (null > null);
   const animatedHeight = useRef(new Animated.Value(0)).current;
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef < ScrollView > null;
 
-  const toggleExpand = (id: string) => {
+  const toggleExpand = id => {
     if (expandedItem === id) {
       Animated.timing(animatedHeight, {
         toValue: 0,
@@ -83,12 +91,14 @@ const FAQsContainer = () => {
     }
   };
 
-  const renderItem = ({ item }: { item: { id: string; question: string; answer: string } }) => {
+  const renderItem = item => {
     const isExpanded = expandedItem === item.id;
 
     return (
       <View style={styles.faqItem}>
-        <TouchableOpacity style={styles.faqHeader} onPress={() => toggleExpand(item.id)}>
+        <TouchableOpacity
+          style={styles.faqHeader}
+          onPress={() => toggleExpand(item.id)}>
           <Text style={styles.faqQuestion}>{item.question}</Text>
           {/* <View
   style={[
@@ -98,11 +108,11 @@ const FAQsContainer = () => {
 >
   <Ionicons name={isExpanded ? "remove" : "add"} size={width * 0.045} color="#FFF" />
 </View> */}
-
         </TouchableOpacity>
 
         {isExpanded && (
-          <Animated.View style={[styles.faqAnswerContainer, { height: animatedHeight }]}>
+          <Animated.View
+            style={[styles.faqAnswerContainer, {height: animatedHeight}]}>
             <Text style={styles.faqAnswer}>{item.answer}</Text>
           </Animated.View>
         )}
@@ -115,13 +125,14 @@ const FAQsContainer = () => {
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         {/* Header Section */}
         <View style={styles.headerContainer}>
           <GradientHeader />
           <View style={styles.headerContent}>
-            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => navigation.goBack()}>
               <Ionicons name="arrow-back" size={width * 0.06} color="black" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>FAQ</Text>
@@ -129,14 +140,14 @@ const FAQsContainer = () => {
         </View>
 
         <Image
-          source={require("../../../assets/images/FaqImage.png")}
+          source={require('../../../assets/images/FaqImage.png')}
           style={styles.faqImage}
         />
 
         {/* FAQ List */}
         <FlatList
           data={faqData}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           renderItem={renderItem}
           contentContainerStyle={styles.faqList}
           showsVerticalScrollIndicator={false}
@@ -154,46 +165,47 @@ const FAQsContainer = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFF",
+    backgroundColor: '#FFF',
   },
   scrollContainer: {
     flexGrow: 1,
     paddingBottom: height * 0.05,
   },
   headerContainer: {
-    position: "relative",
+    position: 'relative',
     height: height * 0.12,
-  },iconWrapper: {
+  },
+  iconWrapper: {
     width: width * 0.08, // roughly 30–35px for 400–450dp width screens
     height: width * 0.08,
     borderRadius: 100,
-    alignItems: "center",
-    justifyContent: "center",
-   right: width * 0.03
+    alignItems: 'center',
+    justifyContent: 'center',
+    right: width * 0.03,
   },
-  
+
   headerContent: {
-    position: "absolute",
+    position: 'absolute',
     top: height * 0.05,
     left: 0,
     right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: width * 0.05,
   },
   backButton: {
-    position: "absolute",
+    position: 'absolute',
     left: width * 0.05,
   },
   headerTitle: {
     fontSize: width * 0.05,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   faqImage: {
-    width: "100%",
+    width: '100%',
     height: height * 0.25,
-    resizeMode: "contain",
+    resizeMode: 'contain',
     marginVertical: height * 0.02,
   },
   faqList: {
@@ -207,43 +219,43 @@ const styles = StyleSheet.create({
     padding: width * 0.04,
     paddingHorizontal: width * 0.04,
     borderWidth: 1,
-    borderColor: "#E8E8E8",
+    borderColor: '#E8E8E8',
   },
   faqHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingRight: 0, // Remove unnecessary padding
     gap: 10,
   },
-  
+
   faqQuestion: {
     fontSize: width * 0.045,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   faqAnswerContainer: {
     marginTop: height * 0.01,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   faqAnswer: {
     fontSize: width * 0.04,
-    color: "#6B6B6B",
+    color: '#6B6B6B',
   },
   contactButton: {
-    backgroundColor: "#074872",
+    backgroundColor: '#074872',
     paddingVertical: height * 0.017,
-    alignItems: "center",
+    alignItems: 'center',
     marginHorizontal: width * 0.05,
     borderRadius: width * 0.08,
-    position: "absolute",
+    position: 'absolute',
     bottom: height * 0.02,
     width: width * 0.9,
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   contactButtonText: {
-    color: "#FFF",
+    color: '#FFF',
     fontSize: width * 0.045,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
 });
 

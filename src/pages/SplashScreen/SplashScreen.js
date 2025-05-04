@@ -1,14 +1,13 @@
 import React, {useEffect, useRef} from 'react';
 import {View, StatusBar, Image, Animated, Easing} from 'react-native';
 import styles from './SplashScreenStyles';
+import {useNavigation} from '@react-navigation/native';
 
-const SplashScreen = ({navigation}) => {
-  // Create animated values
+const SplashScreen = () => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.5)).current;
 
   useEffect(() => {
-    // Animate logo with fade and scale
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -23,21 +22,11 @@ const SplashScreen = ({navigation}) => {
         useNativeDriver: true,
       }),
     ]).start();
-
-    // Navigate to Onboarding after 3 seconds
-    const timer = setTimeout(() => {
-      navigation.replace('OnboardingScreen');
-    }, 3000);
-
-    // Cleanup timeout on component unmount
-    return () => clearTimeout(timer);
-  }, [navigation, fadeAnim, scaleAnim]);
+  }, []);
 
   return (
     <View style={styles.container}>
-      {/* Status Bar for changing top bar color */}
       <StatusBar backgroundColor="#074872" barStyle="light-content" />
-
       <Animated.Image
         source={require('../../assets/images/splash_logo.png')}
         style={[

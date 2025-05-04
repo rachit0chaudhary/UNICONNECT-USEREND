@@ -5,50 +5,33 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
-  Dimensions,
   Alert,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import {useNavigation} from '@react-navigation/native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-vector-icons/Ionicons'; // ✅ Icon support
+import Icon from 'react-native-vector-icons/Ionicons';
 
-type RootStackParamList = {
-  AlumniDetailScreen: { alumniId: string };
-};
-
-export interface Alumni {
-  id: string;
-  name: string;
-  profilePic: string;
-  course: string;
-  passingYear: string;
-  designation: string;
-}
-
-interface Props {
-  alumni: Alumni;
-  onViewDetails: (id: string) => void;
-}
-
-const AlumniCard: React.FC<Props> = ({ alumni, onViewDetails }) => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const AlumniCard = ({alumni, onViewDetails}) => {
+  const navigation = useNavigation();
 
   const handleConnect = () => {
-    Alert.alert('Connection Request Sent', `You sent a request to ${alumni.name}`);
+    Alert.alert(
+      'Connection Request Sent',
+      `You sent a request to ${alumni.name}`,
+    );
   };
 
   const handleViewDetails = () => {
-    navigation.navigate('AlumniDetailScreen', { alumniId: alumni.id });
+    navigation.navigate('AlumniDetailScreen', {alumniId: alumni.id});
   };
 
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <Image source={{ uri: alumni.profilePic }} style={styles.avatar} />
+        <Image source={{uri: alumni.profilePic}} style={styles.avatar} />
         <View style={styles.info}>
           <Text style={styles.name}>{alumni.name}</Text>
 
@@ -56,13 +39,20 @@ const AlumniCard: React.FC<Props> = ({ alumni, onViewDetails }) => {
             <Icon name="book-open" size={14} color="#000" style={styles.icon} />
             <Text style={styles.course}>{alumni.course}</Text>
 
-            <Icon name="calendar" size={14} color="#000" style={[styles.icon, { marginLeft: wp('3%') }]} />
+            <Icon
+              name="calendar"
+              size={14}
+              color="#000"
+              style={[styles.icon, {marginLeft: wp('3%')}]}
+            />
             <Text style={styles.course}>{alumni.passingYear}</Text>
           </View>
 
           <View style={styles.inlineIconRow}>
             <Icon name="briefcase" size={14} color="#000" style={styles.icon} />
-            <Text numberOfLines={1} style={styles.designation}>{alumni.designation}</Text>
+            <Text numberOfLines={1} style={styles.designation}>
+              {alumni.designation}
+            </Text>
           </View>
         </View>
       </View>

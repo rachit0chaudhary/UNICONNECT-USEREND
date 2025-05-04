@@ -9,29 +9,15 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import moment from 'moment';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import GradientHeader from '../../../components/LinearGradient';
-import { StackNavigationProp } from '@react-navigation/stack';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 
-type RootStackParamList = {
-  Profile: undefined;
-};
-
-interface NotificationItem {
-  id: number;
-  title: string;
-  description: string;
-  time: moment.Moment;
-  icon: any;
-}
-
-const notifications: NotificationItem[] = [
+const notifications = [
   {
     id: 1,
     title: 'Administration',
@@ -76,18 +62,18 @@ const notifications: NotificationItem[] = [
   },
 ];
 
-const NotificationScreen: React.FC = () => {
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const NotificationScreen = () => {
+  const navigation = useNavigation();
 
   const groupByDate = () => {
     const today = moment().startOf('day');
     const yesterday = moment().subtract(1, 'days').startOf('day');
 
-    const todayNotifs: NotificationItem[] = [];
-    const yesterdayNotifs: NotificationItem[] = [];
-    const olderNotifs: { [date: string]: NotificationItem[] } = {};
+    const todayNotifs = [];
+    const yesterdayNotifs = [];
+    const olderNotifs = {};
 
-    notifications.forEach((notif) => {
+    notifications.forEach(notif => {
       const notifDate = moment(notif.time);
       if (notifDate.isSame(today, 'd')) {
         todayNotifs.push(notif);
@@ -100,12 +86,12 @@ const NotificationScreen: React.FC = () => {
       }
     });
 
-    return { todayNotifs, yesterdayNotifs, olderNotifs };
+    return {todayNotifs, yesterdayNotifs, olderNotifs};
   };
 
-  const { todayNotifs, yesterdayNotifs, olderNotifs } = groupByDate();
+  const {todayNotifs, yesterdayNotifs, olderNotifs} = groupByDate();
 
-  const renderNotifItem = (notif: NotificationItem) => (
+  const renderNotifItem = notif => (
     <View key={notif.id} style={styles.notificationItem}>
       <Image source={notif.icon} style={styles.icon} />
       <View style={styles.textContent}>
@@ -118,22 +104,18 @@ const NotificationScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-        <GradientHeader/>
-      {/* Header */}
+      <GradientHeader />
       <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Icon name="arrow-back" size={24} color="#004A79" />
-      </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notifications</Text>
-        <TouchableOpacity>
-          {/* <Icon name="bell" size={22} color="#004A79" /> */}
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#004A79" />
         </TouchableOpacity>
+        <Text style={styles.headerTitle}>Notifications</Text>
+        <View />
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
-      >
+        contentContainerStyle={styles.scroll}>
         {todayNotifs.length > 0 && (
           <>
             <Text style={styles.sectionTitle}>Today</Text>
@@ -148,7 +130,7 @@ const NotificationScreen: React.FC = () => {
           </>
         )}
 
-        {Object.keys(olderNotifs).map((date) => (
+        {Object.keys(olderNotifs).map(date => (
           <View key={date}>
             <Text style={styles.sectionTitle}>{date}</Text>
             {olderNotifs[date].map(renderNotifItem)}
@@ -160,72 +142,61 @@ const NotificationScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-    //   backgroundColor: '#F5F7FA',
-    },
-    header: {
-      paddingVertical: hp('4%'),
-      paddingHorizontal: wp('5%'),
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    //   backgroundColor: '#fff',
-    //   borderBottomWidth: 1,
-    //   borderColor: '#eee',
-    },
-    headerTitle: {
-      fontSize: wp('5%'),
-      fontWeight: '700',
-      color: '#004A79',
-    },
-    scroll: {
-      padding: wp('5%'),
-    },
-    sectionTitle: {
-      fontSize: wp('4.5%'),
-      fontWeight: '600',
-      color: '#004A79',
-      marginTop: hp('2%'),
-      marginBottom: hp('1%'),
-    },
-    notificationItem: {
-    //   backgroundColor: '#fff',
-      borderRadius: wp('2.5%'),
-      padding: wp('4%'),
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      marginBottom: hp('1.5%'),
-    //   shadowColor: '#000',
-    //   shadowOpacity: 0.05,
-    //   shadowOffset: { width: 0, height: 1 },
-    //   shadowRadius: 2,
-    //   elevation: 2,
-    },
-    icon: {
-      width: wp('10%'),
-      height: wp('10%'),
-      resizeMode: 'contain',
-      marginRight: wp('3%'),
-    },
-    textContent: {
-      flex: 1,
-    },
-    title: {
-      fontSize: wp('4%'),
-      fontWeight: '700',
-      color: '#000',
-    },
-    desc: {
-      fontSize: wp('3.5%'),
-      color: '#444',
-      marginVertical: hp('0.3%'),
-    },
-    time: {
-      fontSize: wp('3%'),
-      color: '#999',
-    },
-  });
-  
+  container: {
+    flex: 1,
+  },
+  header: {
+    paddingVertical: hp('4%'),
+    paddingHorizontal: wp('5%'),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: wp('5%'),
+    fontWeight: '700',
+    color: '#004A79',
+  },
+  scroll: {
+    padding: wp('5%'),
+  },
+  sectionTitle: {
+    fontSize: wp('4.5%'),
+    fontWeight: '600',
+    color: '#004A79',
+    marginTop: hp('2%'),
+    marginBottom: hp('1%'),
+  },
+  notificationItem: {
+    borderRadius: wp('2.5%'),
+    padding: wp('4%'),
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: hp('1.5%'),
+  },
+  icon: {
+    width: wp('10%'),
+    height: wp('10%'),
+    resizeMode: 'contain',
+    marginRight: wp('3%'),
+  },
+  textContent: {
+    flex: 1,
+  },
+  title: {
+    fontSize: wp('4%'),
+    fontWeight: '700',
+    color: '#000',
+  },
+  desc: {
+    fontSize: wp('3.5%'),
+    color: '#444',
+    marginVertical: hp('0.3%'),
+  },
+  time: {
+    fontSize: wp('3%'),
+    color: '#999',
+  },
+});
 
 export default NotificationScreen;

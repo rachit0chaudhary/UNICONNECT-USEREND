@@ -10,22 +10,11 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
-type Achievement = {
-  id: string;
-  company: string;
-  type: string;
-  duration: string;
-  startEnd: string;
-  roles: string[];
-  description: string;
-  iconColor: string;
-};
-
-const achievements: Achievement[] = [
+const achievements = [
   {
     id: '1',
     company: 'JP Morgan',
@@ -60,14 +49,14 @@ const achievements: Achievement[] = [
   },
 ];
 
-const AchievementsScreen: React.FC = () => {
+const AchievementsScreen = () => {
   const navigation = useNavigation();
 
-  const renderItem = ({ item }: { item: Achievement }) => (
+  const renderItem = it => (
     <View style={styles.card}>
       {/* Icon & Top Section */}
       <View style={styles.topRow}>
-        <View style={[styles.iconCircle, { backgroundColor: item.iconColor }]}>
+        <View style={[styles.iconCircle, {backgroundColor: item.iconColor}]}>
           <Icon name="briefcase-outline" size={20} color="#000" />
         </View>
         <View style={styles.headerInfo}>
@@ -77,7 +66,7 @@ const AchievementsScreen: React.FC = () => {
           </Text>
           <Text style={styles.meta}>{item.startEnd}</Text>
         </View>
-        <TouchableOpacity >
+        <TouchableOpacity>
           <Icon name="create-outline" size={20} color="#888" />
         </TouchableOpacity>
       </View>
@@ -102,16 +91,16 @@ const AchievementsScreen: React.FC = () => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.title}>Achievements</Text>
-        
+
         <Icon name="notifications-outline" size={22} color="#000" />
       </View>
 
       {/* List */}
       <FlatList
         data={achievements}
-        keyExtractor={(item) => item.id}
+        keyExtractor={item => item.id}
         renderItem={renderItem}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{paddingBottom: 100}}
         showsVerticalScrollIndicator={false}
       />
 
@@ -148,7 +137,6 @@ const styles = StyleSheet.create({
     marginVertical: height * 0.012,
     padding: width * 0.04,
     borderRadius: 12,
-
   },
   topRow: {
     flexDirection: 'row',

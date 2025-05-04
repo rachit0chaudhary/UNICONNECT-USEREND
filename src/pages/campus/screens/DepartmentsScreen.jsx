@@ -10,45 +10,48 @@ import {
   Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import GradientHeader from '../../../components/LinearGradient';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
 const departmentData = [
   {
     id: '1',
     title: 'School of Engineering & Technology',
-    description: 'This department prepares students for cutting-edge technology careers.',
+    description:
+      'This department prepares students for cutting-edge technology careers.',
     image: require('../../../assets/images/dcard1.png'),
   },
   {
     id: '2',
     title: 'School of Commerce & Management',
-    description: 'Focusing on business strategies, it builds economic and leadership skills.',
+    description:
+      'Focusing on business strategies, it builds economic and leadership skills.',
     image: require('../../../assets/images/dcard2.png'),
   },
   {
     id: '3',
     title: 'School of Basic Science',
-    description: 'Focuses on interdisciplinary scientific principles and core fundamentals.',
+    description:
+      'Focuses on interdisciplinary scientific principles and core fundamentals.',
     image: require('../../../assets/images/dcard3.png'),
   },
   {
     id: '4',
     title: 'School of Arts & Humanities',
-    description: 'Courses in literature, history, media, and more—nurturing creativity.',
+    description:
+      'Courses in literature, history, media, and more—nurturing creativity.',
     image: require('../../../assets/images/dcard4.png'),
   },
 ];
 
-const DepartmentsScreen: React.FC = () => {
+const DepartmentsScreen = () => {
   const navigation = useNavigation();
 
   return (
     <SafeAreaView style={styles.container}>
-      <GradientHeader/>
-      {/* Header */}
+      <GradientHeader />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back" size={24} color="#004A79" />
@@ -61,16 +64,14 @@ const DepartmentsScreen: React.FC = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {/* Intro */}
+        contentContainerStyle={styles.scrollContent}>
         <Text style={styles.title}>Discover our Diverse Departments</Text>
         <Text style={styles.subtitle}>
-          At Aharada Education, we provide a variety of academic programs designed to give students
-          the knowledge and skills they need for success.
+          At Aharada Education, we provide a variety of academic programs
+          designed to give students the knowledge and skills they need for
+          success.
         </Text>
 
-        {/* Stats */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Text style={styles.statValue}>10+</Text>
@@ -82,8 +83,7 @@ const DepartmentsScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Department Cards */}
-        {departmentData.map((item) => (
+        {departmentData.map(item => (
           <View key={item.id} style={styles.card}>
             <Image source={item.image} style={styles.cardImage} />
             {/* <View style={styles.cardText}>
@@ -98,7 +98,7 @@ const DepartmentsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1},
+  container: {flex: 1},
   header: {
     paddingVertical: height * 0.025,
     paddingHorizontal: width * 0.05,
@@ -150,7 +150,6 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: 'row',
-    // backgroundColor: '#f7f9fc',
     borderRadius: 12,
     marginBottom: height * 0.025,
     overflow: 'hidden',
@@ -158,7 +157,6 @@ const styles = StyleSheet.create({
   cardImage: {
     width: width * 0.9,
     height: width * 0.37,
-    // resizeMode: 'contain',
     marginHorizontal: 5,
   },
   cardText: {

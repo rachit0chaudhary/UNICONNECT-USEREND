@@ -1,4 +1,4 @@
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import React from 'react';
 import {
   View,
@@ -11,39 +11,11 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { StackNavigationProp } from '@react-navigation/stack';
 import GradientHeader from '../../../components/LinearGradient';
 
-type RootStackParamList = {
-    AlumniDetail: { alumniId: string };
-  };
+const {width, height} = Dimensions.get('window');
 
-const { width, height } = Dimensions.get('window');
-
-interface Experience {
-  id: string;
-  role: string;
-  company: string;
-  type: string;
-  duration: string;
-  period: string;
-  description: string;
-  iconColor: string;
-}
-
-interface AlumniDetails {
-  id: string;
-  name: string;
-  profilePic: string;
-  course: string;
-  passingYear: string;
-  company: string;
-  designation: string;
-  about: string;
-  experiences: Experience[];
-}
-
-const alumniData: AlumniDetails = {
+const alumniData = {
   id: '1',
   name: 'Riya Sharma',
   profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
@@ -78,24 +50,23 @@ const alumniData: AlumniDetails = {
   ],
 };
 
-const AlumniDetailScreen: React.FC = () => {
-    const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+const AlumniDetailScreen = () => {
+  const navigation = useNavigation();
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <GradientHeader/>
+      <GradientHeader />
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Icon name="arrow-back" size={22} color="#000" /> 
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={22} color="#000" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Alumni</Text><Text></Text>
-     {/* <Icon name="notifications-outline" size={22} color="#000" /> */}
+          <Text style={styles.headerTitle}>Alumni</Text>
+          <Text></Text>
         </View>
 
-        {/* User Info */}
         <View style={styles.profileSection}>
-          <Image source={{ uri: alumniData.profilePic }} style={styles.avatar} />
+          <Image source={{uri: alumniData.profilePic}} style={styles.avatar} />
           <Text style={styles.name}>{alumniData.name}</Text>
           <Text style={styles.meta}>
             {alumniData.course} • {alumniData.passingYear}
@@ -113,18 +84,17 @@ const AlumniDetailScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* About */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About</Text>
           <Text style={styles.sectionDesc}>{alumniData.about}</Text>
         </View>
 
-        {/* Experience */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Experience</Text>
-          {alumniData.experiences.map((exp) => (
+          {alumniData.experiences.map(exp => (
             <View key={exp.id} style={styles.experienceCard}>
-              <View style={[styles.iconCircle, { backgroundColor: exp.iconColor }]}>
+              <View
+                style={[styles.iconCircle, {backgroundColor: exp.iconColor}]}>
                 <Icon name="arrow-back" size={20} color="#000" />
               </View>
               <View style={styles.expDetails}>
@@ -148,7 +118,6 @@ const AlumniDetailScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-
   },
   container: {
     paddingBottom: height * 0.1,
@@ -159,7 +128,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: width * 0.05,
     paddingVertical: height * 0.02,
-
   },
   headerTitle: {
     fontSize: width * 0.05,
