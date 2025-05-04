@@ -53,8 +53,8 @@ function RootNavigation() {
           const res = await axios.get(`${BASE_URL}user/me`, {
             headers: {Authorization: `Bearer ${token}`},
           });
-
-          if (res.data?.user) dispatch(setUser(res.data.user));
+          console.log('User:', res.data);
+          if (res.data) dispatch(setUser(res.data));
         }
       } catch (err) {
         console.log('Startup error:', err);

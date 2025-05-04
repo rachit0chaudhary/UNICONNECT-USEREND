@@ -3,58 +3,118 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   Image,
   Dimensions,
   SafeAreaView,
   ScrollView,
+  Alert,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import GradientHeader from '../../../components/LinearGradient';
 import EDInputBox from '../../../components/EDInputBox';
+import {useSelector} from 'react-redux';
+import axios from 'axios';
+import {launchImageLibrary} from 'react-native-image-picker';
+
+import {BASE_URL} from '../../../config/url';
+
 const {width, height} = Dimensions.get('window');
 
 const EditProfileScreen = () => {
-  const [name, setName] = useState('Harsh Panchal');
-  const [selectedCourse, setSelectedCourse] = useState('Btech');
-  const [socialLinks, setSocialLinks] = useState(['link 1']);
+  const user = useSelector(state => state.auth.user);
+  const token = useSelector(state => state.auth.token);
 
-  const handleImagePick = () => {
-    // Logic for picking image
-    console.log('Pick image');
-  };
+  const [name, setName] = useState(user?.name || '');
+  const [program, setProgram] = useState(user?.program || '');
+  const [profileImage, setProfileImage] = useState(user?.profileImage || '');
+  const [imageFile, setImageFile] = useState(null); // local image file
+
+  const [socialLinks, setSocialLinks] = useState([user?.linkedin || '']);
 
   const updateLink = (index, text) => {
-    const updatedLinks = [...socialLinks];
-    updatedLinks[index] = text;
-    setSocialLinks(updatedLinks);
+    const updated = [...socialLinks];
+    updated[index] = text;
+    setSocialLinks(updated);
   };
 
   const handleAddMoreLinks = () => {
     setSocialLinks([...socialLinks, '']);
   };
 
-  const handleCancel = () => {
-    console.log('Cancel Pressed');
+  const handleImagePick = async () => {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      includeBase64: false,
+      selectionLimit: 1,
+    });
+    console.log('result', result);
+    if (result.didCancel || !result.assets?.[0]) return;
+
+    const image = result.assets[0];
+    console.log('image', image);
+    setProfileImage(image.uri);
+    const fileName = image.fileName || `profile_${Date.now()}.jpg`;
+    const mimeType = image.type || 'image/jpeg';
+
+    setImageFile({
+      uri: image.uri,
+      type: mimeType,
+      name: fileName,
+    });
   };
 
-  const handleSave = () => {
-    console.log('Saved profile with:', {name, selectedCourse, socialLinks});
+  const handleSave = async () => {
+    try {
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('program', program);
+      if (socialLinks[0]) {
+        formData.append('linkedin', socialLinks[0]);
+      }
+
+      // if image was changed
+      if (imageFile) {
+        formData.append('profileImage', imageFile);
+      }
+      console.log('formdata', imageFile);
+      const response = await axios.put(`${BASE_URL}user/update`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log('response', response);
+      if (response.data?.user) {
+        Alert.alert('Success', 'Profile updated successfully');
+      } else {
+        Alert.alert('Failed', 'Update failed. Try again.');
+      }
+    } catch (error) {
+      console.error('Update error:', error);
+      Alert.alert('Error', 'Something went wrong while updating profile');
+    }
+  };
+
+  const handleCancel = () => {
+    setName(user?.name || '');
+    setProgram(user?.program || '');
+    setProfileImage(user?.profileImage || '');
+    setSocialLinks([user?.linkedin || '']);
+    setImageFile(null);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <GradientHeader />
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
         <Text style={styles.header}>Edit Profile</Text>
 
-        {/* Profile Image + Change Picture */}
+        {/* Profile Image */}
         <View style={styles.profileRow}>
           <Image
             source={{
-              uri: 'https://i.pravatar.cc/150?img=12',
+              uri: imageFile ? imageFile.uri : profileImage,
             }}
             style={styles.profileImage}
           />
@@ -67,50 +127,37 @@ const EditProfileScreen = () => {
         </View>
 
         {/* Name */}
-
         <View style={styles.inputContainer}>
           <EDInputBox
             label="Enter Name"
-            type="numeric"
+            type="default"
             value={name}
             onChangeText={setName}
-            placeholder="9876543210"
-            maxLength={10}
+            placeholder="Your Name"
           />
 
-          {/* Course */}
-
+          {/* Program / Course */}
           <EDInputBox
-            label="Your Course"
-            type="numeric"
-            value={selectedCourse}
-            onChangeText={setName}
-            placeholder="9876543210"
-            maxLength={10}
+            label="Your Program"
+            type="default"
+            value={program}
+            onChangeText={setProgram}
+            placeholder="B.Tech, M.Tech etc."
           />
 
           {/* Social Links */}
-
           {socialLinks.map((link, index) => (
-            // <TextInput
-            //   key={index}
-            //   value={link}
-            //   onChangeText={(text) => updateLink(index, text)}
-            //   style={styles.input}
-            //   placeholder={`Link ${index + 1}`}
-            // />
             <EDInputBox
               key={index}
-              label="Social Links"
-              type="numeric"
+              label={`Social Link ${index + 1}`}
+              type="default"
               value={link}
               onChangeText={text => updateLink(index, text)}
-              placeholder="9876543210"
-              maxLength={10}
+              placeholder="LinkedIn or other"
             />
           ))}
         </View>
-        {/* Add More */}
+
         <TouchableOpacity style={styles.addMore} onPress={handleAddMoreLinks}>
           <Ionicons name="add-circle-outline" size={20} color="#999" />
           <Text style={styles.addMoreText}>Add more</Text>
@@ -131,15 +178,10 @@ const EditProfileScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: {flex: 1},
   content: {
     padding: width * 0.05,
     paddingBottom: height * 0.05,
-  },
-  inputContainer: {
-    marginTop: height * 0.05,
   },
   header: {
     fontSize: width * 0.06,
@@ -158,6 +200,7 @@ const styles = StyleSheet.create({
     height: width * 0.22,
     borderRadius: width * 0.11,
     marginRight: width * 0.04,
+    backgroundColor: '#eee',
   },
   changePictureBtn: {
     flexDirection: 'row',
@@ -170,20 +213,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginLeft: width * 0.015,
   },
-  label: {
-    fontSize: width * 0.038,
-    color: '#555',
-    marginBottom: height * 0.01,
+  inputContainer: {
     marginTop: height * 0.02,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#D3D3D3',
-    borderRadius: width * 0.025,
-    paddingVertical: height * 0.015,
-    paddingHorizontal: width * 0.04,
-    backgroundColor: '#fff',
-    fontSize: width * 0.04,
   },
   addMore: {
     flexDirection: 'row',

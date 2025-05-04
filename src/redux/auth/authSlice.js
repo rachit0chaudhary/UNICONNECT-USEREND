@@ -50,7 +50,9 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
     },
     setUser: (state, action) => {
+      console.log('action.payload', action.payload);
       state.user = action.payload;
+      console.log('state.user', state.user);
     },
     logout: state => {
       state.token = null;

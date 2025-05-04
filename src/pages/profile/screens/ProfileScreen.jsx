@@ -20,16 +20,9 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import {useSelector} from 'react-redux';
 
 const {width, height} = Dimensions.get('window');
-
-const user = {
-  name: 'Harsh Panchal',
-  course: 'B. Tech, CSE',
-  year: '2020-26',
-  email: 'harsh@aharada.edu.in',
-  image: 'https://randomuser.me/api/portraits/men/65.jpg',
-};
 
 const options = [
   'Scholarships',
@@ -43,7 +36,7 @@ const options = [
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
-
+  const user = useSelector(state => state.auth.user);
   const handleLogout = () => {
     Alert.alert(
       'Confirm Logout',
@@ -121,24 +114,34 @@ const ProfileScreen = () => {
             <Icon name="notifications-outline" size={22} color="#000" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.name2}>Hello {user.name} 👋</Text>
+        <Text style={styles.name2}>Hello {user?.name || 'Guest'} 👋</Text>
+
         {/* User Info */}
         <View style={styles.userInfoRow}>
-          <Image source={{uri: user.image}} style={styles.avatar} />
+          <Image
+            source={{
+              uri:
+                user?.image ||
+                'https://img.freepik.com/premium-vector/social-media-logo_1305298-29989.jpg?semt=ais_hybrid&w=740',
+            }}
+            style={styles.avatar}
+          />
           <View style={styles.userDetails}>
-            <Text style={styles.name}>{user.name}</Text>
+            <Text style={styles.name}>{user?.name || '-'}</Text>
             <Text style={styles.meta}>
               <Icon name="book" size={14} color="#000" style={styles.icon} />{' '}
-              {user.course}{' '}
+              {user?.course || 'N/A'}{' '}
               <Icon
                 name="calendar"
                 size={14}
                 color="#000"
                 style={[styles.icon, {marginLeft: wp('3%')}]}
               />{' '}
-              {user.year}
+              {user?.year || 'N/A'}
             </Text>
-            <Text style={styles.email}>{user.email}</Text>
+            <Text style={styles.email}>
+              {user?.email || 'No email provided'}
+            </Text>
           </View>
         </View>
 
