@@ -34,6 +34,9 @@ import Register from '../pages/auth/screens/register';
 import AddStoryScreen from '../pages/home/screens/AddStoryScreen';
 import FullStoryScreen from '../pages/home/screens/FullStoryScreen';
 import PreviewStoryScreen from '../pages/home/screens/PreviewStoryScreen';
+import SubmitApplicationScreen from '../pages/home/screens/SubmitApplicationScreen';
+import UploadDocumentsScreen from '../pages/home/screens/UploadDocumentsScreen';
+import ApplicationDetailScreen from '../pages/home/screens/ApplicationDetailScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -127,6 +130,18 @@ function RootNavigation() {
         <Stack.Screen
           name="PreviewStoryScreen"
           component={PreviewStoryScreen}
+        />
+        <Stack.Screen
+          name="SubmitApplicationScreen"
+          component={SubmitApplicationScreen}
+        />
+        <Stack.Screen
+          name="UploadDocumentsScreen"
+          component={UploadDocumentsScreen}
+        />
+        <Stack.Screen
+          name="ApplicationDetailScreen"
+          component={ApplicationDetailScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>

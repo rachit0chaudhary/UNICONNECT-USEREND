@@ -18,7 +18,7 @@ import {
 } from 'react-native-responsive-screen';
 
 const OTPVerification = ({route, navigation}) => {
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '']);
   const [otpStatus, setOtpStatus] = useState('default');
 
   const inputRefs = useRef([]);
@@ -31,12 +31,12 @@ const OTPVerification = ({route, navigation}) => {
     newOtp[index] = text;
     setOtp(newOtp);
 
-    if (text && index < 5) {
+    if (text && index < 4) {
       inputRefs.current[index + 1]?.focus();
     }
 
     const combinedOtp = newOtp.join('');
-    if (combinedOtp.length === 6) {
+    if (combinedOtp.length === 4) {
       validateOtp(combinedOtp, phone);
     }
   };

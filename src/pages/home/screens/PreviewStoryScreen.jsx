@@ -7,11 +7,16 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
+  Dimensions,
+  SafeAreaView,
 } from 'react-native';
 import Video from 'react-native-video';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import {uploadUserStory} from '../../../services/storyService'; // adjust path if needed
-// import {showMessage} from 'react-native-flash-message';
+import {uploadUserStory} from '../../../services/storyService';
+import Icon from 'react-native-vector-icons/Ionicons';
+import GradientHeader from '../../../components/LinearGradient';
+
+const {width, height} = Dimensions.get('window');
 
 const PreviewStoryScreen = () => {
   const navigation = useNavigation();
@@ -29,79 +34,116 @@ const PreviewStoryScreen = () => {
       const response = await uploadUserStory(media, contentType, caption);
 
       if (response.status === 201) {
-        // showMessage({message: 'Story uploaded!', type: 'success'});
-        navigation.navigate('HomeScreen'); // or goBack()
+        navigation.navigate('HomeScreen');
       } else {
         throw new Error('Unexpected response');
       }
     } catch (error) {
       console.log('Upload error', error);
-      //   showMessage({
-      //     message: 'Upload failed',
-      //     description: error.message,
-      //     type: 'danger',
-      //   });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      {isVideo ? (
-        <Video
-          source={{uri: media.uri}}
-          style={styles.media}
-          controls
-          resizeMode="contain"
-        />
-      ) : (
-        <Image
-          source={{uri: media.uri}}
-          style={styles.media}
-          resizeMode="contain"
-        />
-      )}
+    <SafeAreaView style={styles.safeArea}>
+      <GradientHeader />
 
-      <TextInput
-        placeholder="Add a caption..."
-        value={caption}
-        onChangeText={setCaption}
-        style={styles.captionInput}
-      />
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#004A79" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Preview Story</Text>
+        <View style={{width: 24}} />
+      </View>
 
-      <TouchableOpacity
-        style={styles.postButton}
-        onPress={handlePost}
-        disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
+      <View style={styles.content}>
+        {isVideo ? (
+          <Video
+            source={{uri: media.uri}}
+            style={styles.media}
+            controls
+            resizeMode="contain"
+          />
         ) : (
-          <Text style={styles.postText}>Post</Text>
+          <Image
+            source={{uri: media.uri}}
+            style={styles.media}
+            resizeMode="contain"
+          />
         )}
-      </TouchableOpacity>
-    </View>
+
+        <TextInput
+          placeholder="Add a caption..."
+          value={caption}
+          onChangeText={setCaption}
+          style={styles.captionInput}
+          placeholderTextColor="#666"
+        />
+
+        <TouchableOpacity
+          style={styles.postButton}
+          onPress={handlePost}
+          disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.postText}>Post</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   );
 };
 
 export default PreviewStoryScreen;
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#fff', padding: 16},
-  media: {width: '100%', height: 400, borderRadius: 12},
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  header: {
+    paddingVertical: height * 0.025,
+    paddingHorizontal: width * 0.05,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: width * 0.055,
+    fontWeight: '700',
+    color: '#074972',
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: width * 0.05,
+  },
+  media: {
+    width: '100%',
+    height: height * 0.45,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
   captionInput: {
-    marginTop: 20,
     borderColor: '#ccc',
     borderWidth: 1,
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 10,
+    fontSize: 16,
+    color: '#000',
   },
   postButton: {
     marginTop: 20,
     backgroundColor: '#004A79',
-    padding: 16,
-    borderRadius: 8,
+    paddingVertical: 14,
+    borderRadius: 10,
     alignItems: 'center',
   },
-  postText: {color: '#fff', fontWeight: 'bold'},
+  postText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: width * 0.045,
+  },
 });

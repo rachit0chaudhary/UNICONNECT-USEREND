@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useRef } from 'react';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -12,26 +12,100 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
-
-import LinearGradient from 'react-native-linear-gradient';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import GradientHeader from '../../components/LinearGradient';
+import {getAdmissionStatus} from '../../services/admissionService';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 const ApplicationTrackerScreen = () => {
-  const progressAnimations = useRef([]);
   const navigation = useNavigation();
+  const progressAnimations = useRef([]);
+
+  const [currentStep, setCurrentStep] = useState(-1);
+  const [admissionData, setAdmissionData] = useState(null);
+
+  const stepKeyMap = {
+    application_submitted: 0,
+    document_uploaded: 1,
+    document_verified: 2,
+    seat_allotted: 3,
+    fee_paid: 4,
+    physical_reporting: 5,
+  };
 
   const steps = [
-    'Application Submitted',
-    'Document Verification',
-    'Seat Allotment',
-    'Fee Submission',
-    'Physical Reporting',
+    {
+      key: 'application_submitted',
+      label: 'Application Submitted',
+      viewScreen: 'ApplicationDetailScreen',
+      postScreen: 'SubmitApplicationScreen',
+    },
+    {
+      key: 'document_uploaded',
+      label: 'Document Verification',
+      viewScreen: 'ApplicationDetailScreen',
+      postScreen: 'UploadDocumentsScreen',
+    },
+    {
+      key: 'document_verified',
+      label: 'Documents Verified',
+      viewScreen: null,
+      postScreen: null,
+    },
+    {
+      key: 'seat_allotted',
+      label: 'Seat Allotment',
+      viewScreen: null,
+      postScreen: null,
+    },
+    {
+      key: 'fee_paid',
+      label: 'Fee Submission',
+      viewScreen: null,
+      postScreen: null,
+    },
+    {
+      key: 'physical_reporting',
+      label: 'Physical Reporting',
+      viewScreen: null,
+      postScreen: null,
+    },
   ];
 
-  const currentStep = 2; // currently active step
+  useFocusEffect(
+    useCallback(() => {
+      const fetchAdmission = async () => {
+        try {
+          const list = await getAdmissionStatus();
+          if (list?.length > 0) {
+            const data = list[0];
+            setAdmissionData(data);
+            if (
+              data?.currentStep &&
+              stepKeyMap.hasOwnProperty(data.currentStep)
+            ) {
+              setCurrentStep(stepKeyMap[data.currentStep]);
+            } else {
+              setCurrentStep(-1);
+            }
+          } else {
+            setAdmissionData(null);
+            setCurrentStep(-1);
+          }
+        } catch (error) {
+          console.log('Failed to fetch admission status', error);
+          setAdmissionData(null);
+          setCurrentStep(-1);
+        }
+      };
+
+      fetchAdmission();
+    }, []),
+  );
 
   useEffect(() => {
     steps.forEach((_, index) => {
@@ -44,14 +118,39 @@ const ApplicationTrackerScreen = () => {
         }).start();
       }
     });
-  }, []);
+  }, [currentStep]);
+
+  const handleStepPress = (step, isCompleted) => {
+    if (isCompleted && step.viewScreen) {
+      navigation.navigate(step.viewScreen, {data: admissionData});
+    } else if (!isCompleted && step.postScreen) {
+      navigation.navigate(step.postScreen, {
+        admissionId: admissionData?._id,
+      });
+    }
+  };
+
+  const handleButtonPress = () => {
+    if (!admissionData) {
+      navigation.navigate('SubmitApplicationScreen');
+    } else if (admissionData.currentStep === 'application_submitted') {
+      navigation.navigate('UploadDocumentsScreen', {
+        admissionId: admissionData._id,
+      });
+    } else {
+      navigation.navigate('SubmitApplicationScreen', {
+        viewOnly: true,
+        data: admissionData,
+      });
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <GradientHeader/>
+      <GradientHeader />
       <ScrollView style={styles.container}>
         <View style={styles.headerContainer}>
-        <TouchableOpacity >
+          <TouchableOpacity>
             {/* <Icon name="arrow-back" size={22} color="#000" /> */}
           </TouchableOpacity>
           <Text style={styles.headerText}>Application</Text>
@@ -61,67 +160,76 @@ const ApplicationTrackerScreen = () => {
         </View>
 
         <View style={styles.trackerContainer}>
-          {steps.map((step, index) => (
-            <View key={index} style={styles.stepContainer}>
-              <View style={styles.iconColumn}>
-                <View
-                  style={[styles.stepIcon,
-                    index < currentStep
-                      ? styles.iconCompleted
-                      : index === currentStep
-                      ? styles.iconCurrent
-                      : styles.iconUpcoming,
-                  ]}
-                >
-                  <Icon
-                    name={index <= currentStep ? 'checkmark' : '?'}
-                    size={14}
-                    color={index <= currentStep ? 'white' : '#ccc'}
-                    style={styles.icon}
-                  />
+          {steps.map((step, index) => {
+            const isCompleted = admissionData?.progress?.find(
+              p => p.key === step.key,
+            )?.completed;
+
+            return (
+              <View key={index} style={styles.stepContainer}>
+                <View style={styles.iconColumn}>
+                  <View
+                    style={[
+                      styles.stepIcon,
+                      index < currentStep
+                        ? styles.iconCompleted
+                        : index === currentStep
+                        ? styles.iconCurrent
+                        : styles.iconUpcoming,
+                    ]}>
+                    <Icon
+                      name={index <= currentStep ? 'checkmark' : '?'}
+                      size={14}
+                      color={index <= currentStep ? 'white' : '#ccc'}
+                    />
+                  </View>
+
+                  {index < steps.length - 1 && (
+                    <Animated.View
+                      style={[
+                        styles.verticalLine,
+                        index < currentStep
+                          ? {backgroundColor: 'green'}
+                          : {backgroundColor: '#ccc'},
+                      ]}
+                    />
+                  )}
                 </View>
 
-                {index < steps.length - 1 && (
-                  <Animated.View
-                    style={[styles.verticalLine,
-                      index < currentStep
-                        ? {  backgroundColor: 'green' }
-                        : { backgroundColor: '#ccc' },
-                    ]}
-                  />
-                )}
+                <View style={styles.stepRow}>
+                  <Text
+                    style={[
+                      styles.stepText,
+                      index <= currentStep
+                        ? styles.stepTextActive
+                        : styles.stepTextInactive,
+                    ]}>
+                    {step.label}
+                  </Text>
+                  {(step.viewScreen || step.postScreen) && (
+                    <TouchableOpacity
+                      onPress={() => handleStepPress(step, isCompleted)}>
+                      <Icon name="chevron-forward" size={20} color="#002B5B" />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
-
-              <Text
-                style={[
-                  styles.stepText,
-                  index <= currentStep
-                    ? styles.stepTextActive
-                    : styles.stepTextInactive,
-                ]}
-              >
-                {step}
-              </Text>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
-        <TouchableOpacity style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={styles.buttonContainer}
+          onPress={handleButtonPress}>
           <Text style={styles.buttonText}>Functionality Button</Text>
         </TouchableOpacity>
 
         <View style={styles.cardContainer}>
-          {/* <Text style={styles.cardTitle}>Aharada Education</Text>
-          <Text style={styles.cardSubtitle}>Soar High with World-Class Learning</Text> */}
           <Image
             source={require('../../assets/images/banner2.png')}
             resizeMode="cover"
             style={styles.cardImage}
           />
-          {/* <TouchableOpacity style={styles.brochureButton}>
-            <Icon name="download" size={16} color="#fff" />
-            <Text style={styles.brochureText}>Download Brochure</Text>
-          </TouchableOpacity> */}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -131,11 +239,9 @@ const ApplicationTrackerScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    
   },
   container: {
     flex: 1,
-   
   },
   headerContainer: {
     flexDirection: 'row',
@@ -143,7 +249,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: wp('5%'),
     paddingVertical: hp('2%'),
-   
   },
   headerText: {
     fontSize: wp('5.5%'),
@@ -157,7 +262,7 @@ const styles = StyleSheet.create({
   stepContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: hp('0%'),
+    marginBottom: hp('1.5%'),
   },
   iconColumn: {
     alignItems: 'center',
@@ -187,9 +292,15 @@ const styles = StyleSheet.create({
     marginVertical: hp('0.5%'),
     backgroundColor: '#ccc',
   },
+  stepRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flex: 1,
+  },
   stepText: {
     fontSize: wp('5%'),
-    marginTop: hp('0%'),
+    marginTop: hp('0.2%'),
   },
   stepTextActive: {
     fontWeight: '700',
@@ -212,48 +323,14 @@ const styles = StyleSheet.create({
     fontSize: wp('4.5%'),
   },
   cardContainer: {
-
     marginHorizontal: wp('5%'),
-    // padding: wp('4%'),
-    // borderRadius: wp('3%'),
-    // elevation: 3,
-    // shadowColor: '#000',
-    // shadowOpacity: 0.1,
-    // shadowRadius: 4,
-    // shadowOffset: { width: 0, height: 2 },
     alignItems: 'center',
-  },
-  cardTitle: {
-    fontSize: wp('5%'),
-    fontWeight: 'bold',
-    color: '#000',
-  },
-  cardSubtitle: {
-    fontSize: wp('4%'),
-    color: '#444',
-    marginBottom: hp('1.5%'),
   },
   cardImage: {
     width: wp('94%'),
     height: hp('27%'),
     borderRadius: wp('2%'),
   },
-  brochureButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: hp('2%'),
-    backgroundColor: '#002B5B',
-    paddingHorizontal: wp('4%'),
-    paddingVertical: hp('1.2%'),
-    borderRadius: wp('2%'),
-  },
-  brochureText: {
-    color: '#fff',
-    marginLeft: wp('2%'),
-    fontSize: wp('4%'),
-  },
 });
-
-
 
 export default ApplicationTrackerScreen;
