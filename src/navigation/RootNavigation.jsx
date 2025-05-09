@@ -37,6 +37,7 @@ import PreviewStoryScreen from '../pages/home/screens/PreviewStoryScreen';
 import SubmitApplicationScreen from '../pages/home/screens/SubmitApplicationScreen';
 import UploadDocumentsScreen from '../pages/home/screens/UploadDocumentsScreen';
 import ApplicationDetailScreen from '../pages/home/screens/ApplicationDetailScreen';
+import CampusDetailScreen from '../pages/campus/screens/CampusDetailScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -142,6 +143,10 @@ function RootNavigation() {
         <Stack.Screen
           name="ApplicationDetailScreen"
           component={ApplicationDetailScreen}
+        />
+        <Stack.Screen
+          name="CampusDetailScreen"
+          component={CampusDetailScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>

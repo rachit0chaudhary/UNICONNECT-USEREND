@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -10,125 +10,77 @@ import {
   Dimensions,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/Ionicons';
+import axios from 'axios';
 import GradientHeader from '../../../components/LinearGradient';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {BASE_URL} from '../../../config/url';
 
 const {width, height} = Dimensions.get('window');
-
-const mentorsData = [
-  {
-    id: '1',
-    name: 'Arun Kumar',
-    profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
-    course: 'B. Tech, CSE',
-    year: '2020-26',
-    designation: 'Customer Care Executive, Airtel',
-  },
-  {
-    id: '2',
-    name: 'Sara Thompson',
-    profilePic: 'https://randomuser.me/api/portraits/women/55.jpg',
-    course: 'MBA',
-    year: '2018-22',
-    designation: 'Marketing Manager, Google',
-  },
-  {
-    id: '3',
-    name: 'Michael Nguyen',
-    profilePic: 'https://randomuser.me/api/portraits/men/72.jpg',
-    course: 'BSc, Eco',
-    year: '2019-25',
-    designation: 'Financial Analyst, JP Morgan',
-  },
-  {
-    id: '4',
-    name: 'Emily Rodriguez',
-    profilePic: 'https://randomuser.me/api/portraits/women/65.jpg',
-    course: 'Psychology',
-    year: '2017-23',
-    designation: 'Clinical Psychologist, Private Practice',
-  },
-  {
-    id: '5',
-    name: 'Daniel Lee',
-    profilePic: 'https://randomuser.me/api/portraits/men/45.jpg',
-    course: 'BFA, GD',
-    year: '2020-26',
-    designation: 'Art Director, Apple',
-  },
-  {
-    id: '6',
-    name: 'Arun Kumar',
-    profilePic: 'https://randomuser.me/api/portraits/women/44.jpg',
-    course: 'B. Tech, CSE',
-    year: '2020-26',
-    designation: 'Customer Care Executive, Airtel',
-  },
-  {
-    id: '7',
-    name: 'Sara Thompson',
-    profilePic: 'https://randomuser.me/api/portraits/women/55.jpg',
-    course: 'MBA',
-    year: '2018-22',
-    designation: 'Marketing Manager, Google',
-  },
-  {
-    id: '8',
-    name: 'Michael Nguyen',
-    profilePic: 'https://randomuser.me/api/portraits/men/72.jpg',
-    course: 'BSc, Eco',
-    year: '2019-25',
-    designation: 'Financial Analyst, JP Morgan',
-  },
-  {
-    id: '9',
-    name: 'Emily Rodriguez',
-    profilePic: 'https://randomuser.me/api/portraits/women/65.jpg',
-    course: 'Psychology',
-    year: '2017-23',
-    designation: 'Clinical Psychologist, Private Practice',
-  },
-  {
-    id: '10',
-    name: 'Daniel Lee',
-    profilePic: 'https://randomuser.me/api/portraits/men/45.jpg',
-    course: 'BFA, GD',
-    year: '2020-26',
-    designation: 'Art Director, Apple',
-  },
-];
+const defaultImage = 'https://cdn-icons-png.flaticon.com/512/149/149071.png'; // placeholder
 
 const MentorsScreen = () => {
   const navigation = useNavigation();
+  const [mentorsData, setMentorsData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const renderMentor = item => (
+  const fetchMentors = async () => {
+    try {
+      const token = await AsyncStorage.getItem('token'); // Your key might differ
+      console.log('tokenmm', token);
+      const res = await axios.get(`${BASE_URL}mentors`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setMentorsData(res.data?.data || []);
+    } catch (error) {
+      console.error('Failed to fetch mentors:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMentors();
+  }, []);
+
+  const renderMentor = ({item}) => (
     <View style={styles.card}>
-      <Image source={{uri: item.profilePic}} style={styles.avatar} />
+      <Image source={{uri: item.image || defaultImage}} style={styles.avatar} />
       <View style={styles.details}>
         <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.course}>
-          {item.course} • {item.year}
-        </Text>
-        <Text style={styles.designation} numberOfLines={1}>
-          {item.designation}
-        </Text>
+
+        <View style={styles.row}>
+          <Icon name="school-outline" size={16} color="#555" />
+          <Text style={styles.course}>
+            {item.education?.degree}, {item.education?.field}
+          </Text>
+        </View>
+
+        <View style={styles.row}>
+          <Icon name="calendar-outline" size={16} color="#555" />
+          <Text style={styles.course}>
+            {item.education?.startYear} - {item.education?.endYear}
+          </Text>
+        </View>
+
+        <View style={styles.row}>
+          <Icon name="briefcase-outline" size={16} color="#555" />
+          <Text style={styles.designation} numberOfLines={1}>
+            {item.currentPosition?.title}, {item.currentPosition?.company}
+          </Text>
+        </View>
       </View>
     </View>
   );
-
-  const handleNavigate = screen => {
-    navigation.navigate(screen);
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <GradientHeader />
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back" size={24} color="#000" />
@@ -137,16 +89,22 @@ const MentorsScreen = () => {
         <Icon name="notifications-outline" size={22} color="#000" />
       </View>
 
-      {/* Mentor List */}
       <FlatList
         data={mentorsData}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item._id}
         renderItem={renderMentor}
         contentContainerStyle={{
           paddingBottom: height * 0.1,
           marginTop: height * 0.05,
         }}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          loading ? null : (
+            <Text style={{textAlign: 'center', marginTop: 40}}>
+              No mentors found
+            </Text>
+          )
+        }
       />
     </SafeAreaView>
   );
@@ -171,35 +129,45 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#fff',
-    borderRadius: wp('5%'),
+    borderRadius: wp('4%'),
     marginHorizontal: wp('4%'),
-    marginBottom: hp('2%'),
+    marginBottom: hp('1.8%'),
     padding: wp('4%'),
     flexDirection: 'row',
+    alignItems: 'center',
   },
   avatar: {
-    width: wp('24%'),
-    height: wp('24%'),
+    width: wp('22%'),
+    height: wp('22%'),
     borderRadius: wp('2%'),
     marginRight: wp('4%'),
+    // borderWidth: 1,
+    // borderColor: '#eee',
   },
   details: {
     flex: 1,
-    justifyContent: 'center',
   },
   name: {
-    fontSize: width * 0.045,
+    fontSize: wp('4.2%'),
     fontWeight: '700',
-    color: '#000',
+    color: '#222',
+    marginBottom: 2,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
   },
   course: {
-    fontSize: width * 0.035,
+    fontSize: wp('3.5%'),
     color: '#555',
-    marginVertical: 2,
+    marginLeft: 6,
   },
   designation: {
-    fontSize: width * 0.035,
+    fontSize: wp('3.5%'),
     color: '#888',
+    marginLeft: 6,
+    marginTop: 1,
   },
 });
 
